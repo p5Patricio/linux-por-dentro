@@ -1,0 +1,268 @@
+import { RELEASES } from './facts';
+import {
+  EVENTS, SEGMENTS, SHELLS,
+  type EventId, type Layer, type Person, type SceneState, type Segment, type Shell,
+} from './state';
+
+export const PALETTE = {
+  sky: '#b9d8e8',
+  mist: '#e6eff3',
+  ink: '#10222e',
+  gnu: '#c8203f',
+  linux: '#ffc21a',
+  white: '#f7fafb',
+  android: '#2f9e64',
+  busybox: '#6c5fc7',
+} as const;
+
+export const LAYER_COLORS: Record<Layer, string> = {
+  apps: PALETTE.white,
+  toolchain: '#d63352',
+  bash: PALETTE.gnu,
+  coreutils: '#e8637a',
+  glibc: '#8f1531',
+  kernel: PALETTE.linux,
+};
+
+/** Radius at the middle of each shell wall, used to place the signal. */
+export const SHELL_RADII: Record<Shell, [inner: number, outer: number]> = {
+  apps: [2.02, 2.3],
+  bash: [1.68, 1.96],
+  coreutils: [1.34, 1.62],
+  glibc: [1.0, 1.28],
+};
+export const KERNEL_RADIUS = 0.9;
+
+export interface LayerTarget {
+  /** 0 = not built yet, 1 = in place. */
+  present: number;
+  /** How far the top half rises and the bottom half drops. */
+  up: number;
+  down: number;
+  color: string;
+  dim: number;
+}
+
+export interface SceneTarget {
+  layers: Record<Shell, LayerTarget>;
+  toolchain: { present: number; color: string; dim: number; turn: number };
+  kernel: {
+    present: number; x: number; y: number; z: number;
+    scale: number; split: number; color: string; dim: number;
+    segment: Segment | null;
+  };
+  /** Outline of the system that has not been built yet. */
+  ghost: number;
+  /** The 1991 kernel shown for comparison in the size chapter. */
+  reference: number;
+  signal: { on: number; x: number; y: number; z: number };
+  camera: { yaw: number; pitch: number; tilt: number; fit: number; y: number };
+}
+
+type LayerMap = Record<Shell, LayerTarget>;
+
+const OPEN_UP = 2.5;
+const AWAY = 11;
+
+const shells = (make: (shell: Shell, indexFromInside: number) => LayerTarget): LayerMap =>
+  Object.fromEntries(SHELLS.map((s, i) => [s, make(s, SHELLS.length - 1 - i)])) as LayerMap;
+
+const shell = (id: Shell, up: number, down: number, extra: Partial<LayerTarget> = {}): LayerTarget => ({
+  present: 1, up, down, color: LAYER_COLORS[id], dim: 0, ...extra,
+});
+
+function base(): SceneTarget {
+  return {
+    layers: shells((id) => shell(id, 0, 0)),
+    toolchain: { present: 1, color: LAYER_COLORS.toolchain, dim: 0, turn: 0 },
+    kernel: {
+      present: 1, x: 0, y: 0, z: 0, scale: 1, split: 0, color: PALETTE.linux, dim: 0, segment: null,
+    },
+    ghost: 0,
+    reference: 0,
+    signal: { on: 0, x: 0, y: 0, z: 0 },
+    camera: { yaw: 0.5, pitch: 0.6, tilt: 0, fit: 3.3, y: 0 },
+  };
+}
+
+/** Order in which GNU filled the system, from the outside towards the empty centre. */
+const BUILT_AT: Record<Shell | 'toolchain', EventId> = {
+  apps: 'emacs', toolchain: 'gcc', bash: 'bash', coreutils: 'gap', glibc: 'gap',
+};
+const reached = (now: EventId, when: EventId) => EVENTS.indexOf(now) >= EVENTS.indexOf(when);
+
+const PERSON_LAYERS: Record<Person, Layer[]> = {
+  stallman: ['toolchain', 'bash', 'coreutils', 'glibc'],
+  torvalds: ['kernel'],
+  unix: [],
+  tanenbaum: [],
+  fox: ['bash'],
+  mcgrath: ['glibc'],
+  mackenzie: ['coreutils'],
+  murdock: ['apps', 'toolchain', 'bash', 'coreutils', 'glibc', 'kernel'],
+  sharp: ['kernel'],
+  ewing: ['kernel'],
+};
+
+function focus(t: SceneTarget, lit: Layer[]) {
+  for (const s of SHELLS) t.layers[s].dim = lit.includes(s) ? 0 : 1;
+  t.toolchain.dim = lit.includes('toolchain') ? 0 : 1;
+  t.kernel.dim = lit.includes('kernel') ? 0 : 1;
+}
+
+/** Turn that brings a kernel segment towards the reader. */
+const facing = (segment: Segment) => 0.35 - ((SEGMENTS.indexOf(segment) + 0.5) / SEGMENTS.length) * Math.PI * 2;
+
+function explode(t: SceneTarget) {
+  t.layers = shells((id, i) => shell(id, 0.55 + i * 0.72, 0.55 + i * 0.72));
+  t.camera = { yaw: 0.45, pitch: 0.2, tilt: 0, fit: 5.5, y: 0 };
+}
+
+export function deriveScene(state: SceneState): SceneTarget {
+  const t = base();
+
+  switch (state.chapter) {
+    case 'hero': {
+      if (state.installed) {
+        // Left ajar, so the yellow and red parts the text describes stay in view.
+        t.layers = shells((id) => shell(id, 1.25, 0.2));
+        t.toolchain.turn = Math.PI;
+        t.camera = { yaw: 0.7, pitch: 0.46, tilt: 0.14, fit: 3.75, y: 0.45 };
+      } else {
+        t.layers = shells((id) => shell(id, OPEN_UP, 0.3));
+        // Resting in front of the opening, where it is easy to grab.
+        t.kernel = { ...t.kernel, x: -2.35, y: 0.75, z: 2.5 };
+        t.camera = { yaw: 0, pitch: 0.55, tilt: 0.1, fit: 4.35, y: 1.05 };
+      }
+      break;
+    }
+
+    case 'history': {
+      const now = state.event;
+      const closed = reached(now, 'distros');
+      t.layers = shells((id) =>
+        shell(id, closed ? 0 : OPEN_UP, closed ? 0 : 0.3, {
+          present: Number(reached(now, BUILT_AT[id])),
+        }));
+      t.toolchain.present = Number(reached(now, BUILT_AT.toolchain));
+      t.toolchain.turn = EVENTS.indexOf(now) * 0.5;
+      t.ghost = Number(!reached(now, 'gap'));
+      t.kernel.present = Number(reached(now, 'linux'));
+      if (!reached(now, 'gpl')) Object.assign(t.kernel, { x: -2.2, y: 0.75, z: 2.4 });
+      t.camera = closed
+        ? { yaw: 0.5 + EVENTS.indexOf(now) * 0.35, pitch: 0.35, tilt: 0.15, fit: 3.2, y: 0 }
+        : { yaw: 0.35, pitch: 0.62, tilt: 0.05, fit: 4.25, y: 1.05 };
+
+      if (now === 'android') {
+        for (const s of SHELLS) if (s !== 'apps') t.layers[s].color = PALETTE.android;
+        t.toolchain.present = 0;
+        t.layers = shells((id) => ({ ...t.layers[id], up: 1.9, down: 0.2 }));
+        t.camera = { yaw: 0.6, pitch: 0.6, tilt: 0.05, fit: 4, y: 0.85 };
+      }
+      break;
+    }
+
+    case 'pieces': {
+      explode(t);
+      if (state.piece) focus(t, [state.piece]);
+      break;
+    }
+
+    case 'mix': {
+      const color = { gnu: null, android: PALETTE.android, busybox: PALETTE.busybox, none: null }[state.userland];
+      const gone = state.userland === 'none';
+      t.layers = shells((id) => shell(id, 2.1, 0.25, {
+        present: gone ? 0 : 1,
+        color: color && id !== 'apps' ? color : LAYER_COLORS[id],
+      }));
+      t.toolchain.present = Number(state.userland === 'gnu');
+      t.ghost = Number(gone);
+      t.kernel.present = Number(state.kernel !== 'none');
+      if (state.kernel === 'hurd') {
+        // The Hurd is a set of servers on a microkernel, so it never reads as one solid piece.
+        t.kernel.color = PALETTE.gnu;
+        t.kernel.split = 0.16;
+        t.kernel.scale = 0.86;
+      }
+      t.camera = { yaw: 0.4, pitch: 0.66, tilt: 0.04, fit: 4.1, y: 0.95 };
+      break;
+    }
+
+    case 'trace': {
+      t.layers = shells((id) => shell(id, AWAY, 0, { dim: Number(state.stop !== id) * 0.72 }));
+      t.toolchain.present = 0;
+      t.kernel.dim = state.stop === 'kernel' || state.stop === 'chip' ? 0 : 0.72;
+      t.kernel.split = state.stop === 'chip' ? 0.5 : 0;
+      t.signal = signalAt(state);
+      t.camera = { yaw: 0.2, pitch: 0.85, tilt: 0, fit: 2.75, y: 0 };
+      break;
+    }
+
+    case 'kernel': {
+      t.layers = shells((id) => shell(id, AWAY, AWAY));
+      t.toolchain.present = 0;
+      t.kernel.split = 0.42;
+      t.kernel.segment = state.segment;
+      const yaw = state.segment ? facing(state.segment) : 0.3;
+      t.camera = { yaw, pitch: 0.62, tilt: 0, fit: 1.75, y: 0 };
+      break;
+    }
+
+    case 'people': {
+      explode(t);
+      t.layers = shells((id, i) => shell(id, 0.4 + i * 0.42, 0.4 + i * 0.42));
+      t.camera = { yaw: -0.4, pitch: 0.25, tilt: -0.12, fit: 4.4, y: 0 };
+      if (state.person) {
+        focus(t, PERSON_LAYERS[state.person]);
+        const lit = PERSON_LAYERS[state.person];
+        if (lit.length === 1 && lit[0] === 'kernel') {
+          // Clears the view of the centre.
+          t.toolchain.present = 0;
+          t.layers = shells((id, i) => ({ ...t.layers[id], up: 1.15 + i * 0.4, down: 1.15 + i * 0.4 }));
+          t.camera.fit = 5.2;
+        }
+        if (state.person === 'sharp') {
+          t.kernel.segment = 'drivers';
+          t.kernel.split = 0.42;
+          Object.assign(t.camera, { yaw: facing('drivers'), pitch: 0.5, tilt: 0 });
+        }
+        if (state.person === 'unix' || state.person === 'tanenbaum') {
+          t.layers = shells((id) => shell(id, 0, 0, { present: 0 }));
+          t.toolchain.present = 0;
+          t.kernel.present = 0;
+          t.ghost = 1;
+        }
+      }
+      break;
+    }
+
+    case 'size':
+    case 'end': {
+      const index = state.chapter === 'end' ? RELEASES.length - 1 : state.release;
+      const largest = 2.7;
+      const ratio = RELEASES[index]!.lines / RELEASES[RELEASES.length - 1]!.lines;
+      t.layers = shells((id) => shell(id, AWAY, AWAY));
+      t.toolchain.present = 0;
+      t.kernel.scale = (largest * Math.cbrt(ratio)) / KERNEL_RADIUS;
+      t.reference = Number(state.chapter === 'size');
+      t.camera = { yaw: 0.5, pitch: 0.12, tilt: 0.15, fit: 3.5, y: 0 };
+      if (state.chapter === 'end') {
+        t.layers = shells((id) => shell(id, 0, 0));
+        t.toolchain = { ...t.toolchain, present: 1, turn: Math.PI };
+        t.kernel.scale = 1;
+        t.camera = { yaw: 1.2, pitch: 0.32, tilt: 0.2, fit: 3.3, y: 0 };
+      }
+      break;
+    }
+  }
+  return t;
+}
+
+/** The signal goes in along one spoke and comes back along another. */
+function signalAt({ stop, returning }: SceneState): SceneTarget['signal'] {
+  if (stop === 'chip') return { on: 1, x: 0, y: 0.55, z: 0 };
+  const radius = stop === 'kernel' ? 0.62 : (SHELL_RADII[stop][0] + SHELL_RADII[stop][1]) / 2;
+  const height = stop === 'kernel' ? 0.82 : 0.2;
+  const angle = returning ? 0.75 : -0.35;
+  return { on: 1, x: Math.sin(angle) * radius, y: height, z: Math.cos(angle) * radius };
+}

@@ -1,0 +1,27 @@
+---
+import type { Claim } from '../content/sources';
+import Cites from './Cites.astro';
+
+interface Props {
+  field: 'piece' | 'segment' | 'person';
+  label: string;
+  tryLabel?: string;
+  sourceLabel?: string;
+  items: { id: string; name: string; text: string; maker?: string; makerColor?: string; tryIt?: string; claim?: Claim }[];
+}
+const { field, label, items, tryLabel, sourceLabel } = Astro.props;
+---
+<div class="picker" data-picker={field} role="group" aria-label={label}>
+  {items.map((item) => (
+    <details name={field} data-id={item.id}>
+      <summary>
+        <span class="picker-name">{item.name}</span>
+        {item.maker && <span class={`maker maker-${item.makerColor}`}>{item.maker}</span>}
+      </summary>
+      <div class="picker-body">
+        <p>{item.text}{item.claim && sourceLabel && <Cites claim={item.claim} label={sourceLabel} />}</p>
+        {item.tryIt && <p class="try"><span>{tryLabel}</span> <code>{item.tryIt}</code></p>}
+      </div>
+    </details>
+  ))}
+</div>

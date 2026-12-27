@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+import casualFont from '@fontsource-variable/recursive/files/recursive-latin-casl-normal.woff2?url';
+import type { Copy } from '../content/es';
+import { withBase } from '../content/paths';
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+const url = (path: string) => (Astro.site ? new URL(withBase(path), Astro.site).href : undefined);
+const here = copy.lang === 'es' ? '/' : '/en/';
+---
+<!doctype html>
+<html lang={copy.lang === 'es' ? 'es-MX' : 'en'} data-chapter="hero">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('missing-kernel:theme');
+        if (t === 'light' || t === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = t;
+        }
+      } catch {}
+    </script>
+    <title>{copy.meta.title}</title>
+    <meta name="description" content={copy.meta.description} />
+    <meta name="theme-color" content="#b9d8e8" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={copy.meta.title} />
+    <meta property="og:description" content={copy.meta.description} />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={casualFont} as="font" type="font/woff2" crossorigin />
+    {Astro.site && (
+      <Fragment>
+        <link rel="canonical" href={url(here)} />
+        <link rel="alternate" hreflang="es" href={url('/')} />
+        <link rel="alternate" hreflang="en" href={url('/en/')} />
+        <link rel="alternate" hreflang="x-default" href={url('/')} />
+      </Fragment>
+    )}
+  </head>
+  <body><slot /></body>
+</html>

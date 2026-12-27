@@ -1,0 +1,226 @@
+---
+import type { Copy } from '../content/es';
+import { withBase } from '../content/paths';
+import { CHECKED, SOURCES } from '../content/sources';
+import { EVENTS, LAYERS, PEOPLE, SEGMENTS } from '../stage/state';
+import Hero from '../islands/Hero';
+import Mix from '../islands/Mix';
+import Trace from '../islands/Trace';
+import Size from '../islands/Size';
+import Page from '../layouts/Page.astro';
+import Cites from './Cites.astro';
+import Picker from './Picker.astro';
+
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+// Same order as the exploded model, from top to bottom; the ring goes last.
+const STACK = ['apps', 'bash', 'coreutils', 'glibc', 'kernel', 'toolchain'] as const;
+const nav = Object.entries(copy.nav);
+const maker = (id: string) => (id === 'kernel' ? 'linux' : id === 'apps' ? 'other' : 'gnu');
+const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(`${CHECKED}T00:00:00Z`));
+---
+<Page copy={copy}>
+  <a class="skip" href="#content">{copy.skip}</a>
+
+  <header class="bar">
+    <a class="bar-title" href="#hero">{copy.site}</a>
+    <nav aria-label={copy.menu} class="bar-nav">
+      {nav.map(([id, label]) => <a href={`#${id}`} data-nav={id}>{label}</a>)}
+    </nav>
+    <details class="bar-menu">
+      <summary>{copy.menu}</summary>
+      <nav aria-label={copy.menu}>
+        {nav.map(([id, label]) => <a href={`#${id}`} data-nav={id}>{label}</a>)}
+      </nav>
+    </details>
+    <nav aria-label={copy.language} class="bar-lang">
+      <a href={withBase('/')} lang="es" hreflang="es" aria-label="Español" aria-current={copy.lang === 'es' ? 'page' : undefined}>ES</a>
+      <a href={withBase('/en/')} lang="en" hreflang="en" aria-label="English" aria-current={copy.lang === 'en' ? 'page' : undefined}>EN</a>
+    </nav>
+    <button type="button" class="bar-theme" hidden data-to-dark={copy.theme.toDark} data-to-light={copy.theme.toLight}>
+      <svg class="icon-light" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.75" />
+        <circle cx="12" cy="12" r="6" fill="var(--linux)" stroke="currentColor" stroke-width="1.75" />
+      </svg>
+      <svg class="icon-dark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.75" />
+        <path d="M10.93 6.1A6 6 0 1 0 17.9 13.07A5 5 0 0 1 10.93 6.1Z" fill="var(--linux)" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </header>
+
+  <main id="content" tabindex="-1">
+    <div class="stage" id="stage">
+      <svg class="stage-poster" viewBox="0 0 500 500" aria-hidden="true">
+        <g class="poster-shells"><circle cx="250" cy="250" r="230" fill="#f7fafb" /><circle cx="250" cy="250" r="196" fill="#c8203f" />
+        <circle cx="250" cy="250" r="162" fill="#ea6f84" /><circle cx="250" cy="250" r="128" fill="#8f1531" /><circle class="poster-hole" cx="250" cy="250" r="94" /></g>
+        <circle class="poster-core" cx="250" cy="250" r="90" fill="#ffc21a" />
+      </svg>
+      <canvas role="img" aria-label={copy.stage}></canvas>
+      {LAYERS.map((id) => <span class="tag" data-tag={id} aria-hidden="true">{copy.pieces.tags[id]}</span>)}
+      <span class="tag tag-signal" data-signal={JSON.stringify(copy.trace.stops)} aria-hidden="true"></span>
+      <p class="stage-note">{copy.flat}</p>
+    </div>
+
+    <section id="hero" data-chapter="hero" class="chapter chapter-hero">
+      <div class="text">
+        <Hero client:load copy={copy.hero} />
+        <ul class="legend">
+          <li class="maker maker-gnu">{copy.legend.gnu}</li>
+          <li class="maker maker-linux">{copy.legend.linux}</li>
+          <li class="maker maker-other">{copy.legend.other}</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="history" data-chapter="history" class="chapter chapter-history">
+      <div class="text">
+        <h2>{copy.history.title}</h2>
+        <p class="lead">{copy.history.lead}</p>
+        <ol class="events">
+          {EVENTS.map((id) => {
+            const event = copy.history.events[id];
+            return (
+              <li data-event={id}>
+                <p class="year">{event.year}</p>
+                <h3>{event.title}</h3>
+                <p>{event.text}<Cites claim={`history.${id}`} label={copy.sourceLabel} /></p>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+
+    <section id="pieces" data-chapter="pieces" class="chapter chapter-right">
+      <div class="text">
+        <h2>{copy.pieces.title}</h2>
+        <p class="lead">{copy.pieces.lead}<Cites claim="pieces" label={copy.sourceLabel} /></p>
+        <Picker field="piece" label={copy.pieces.title} tryLabel={copy.tryLabel}
+          items={STACK.map((id) => {
+            const { name, origin, text, tryIt } = copy.pieces.items[id];
+            return { id, name, text, tryIt, maker: origin, makerColor: maker(id) };
+          })} />
+      </div>
+    </section>
+
+    <section id="mix" data-chapter="mix" class="chapter">
+      <div class="text">
+        <h2>{copy.mix.title}</h2>
+        <p class="lead">{copy.mix.lead}<Cites claim="mix" label={copy.sourceLabel} /></p>
+        <Mix client:visible copy={copy.mix} />
+        <h3 class="debate-title">{copy.mix.debateTitle}</h3>
+        {copy.mix.debate.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    <section id="trace" data-chapter="trace" class="chapter chapter-right">
+      <div class="text">
+        <h2>{copy.trace.title}</h2>
+        <p class="lead">{copy.trace.lead}</p>
+        <Trace client:visible copy={copy.trace} />
+      </div>
+    </section>
+
+    <section id="kernel" data-chapter="kernel" class="chapter">
+      <div class="text">
+        <h2>{copy.kernel.title}</h2>
+        <p class="lead">{copy.kernel.lead}</p>
+        <Picker field="segment" label={copy.kernel.title} tryLabel={copy.tryLabel}
+          items={SEGMENTS.map((id) => ({ id, ...copy.kernel.items[id] }))} />
+      </div>
+    </section>
+
+    <section id="people" data-chapter="people" class="chapter chapter-right">
+      <div class="text">
+        <h2>{copy.people.title}</h2>
+        <p class="lead">{copy.people.lead}</p>
+        <Picker field="person" label={copy.people.title} sourceLabel={copy.sourceLabel}
+          items={PEOPLE.map((id) => ({ id, ...copy.people.items[id], claim: `people.${id}` as const }))} />
+      </div>
+    </section>
+
+    <section id="size" data-chapter="size" class="chapter">
+      <div class="text">
+        <h2>{copy.size.title}</h2>
+        <p class="lead">{copy.size.lead}<Cites claim="size" label={copy.sourceLabel} /></p>
+        <Size client:visible copy={copy.size} />
+      </div>
+    </section>
+
+    <section id="end" data-chapter="end" class="chapter">
+      <div class="text">
+        <h2>{copy.end.title}</h2>
+        <p class="lead">{copy.end.text}<Cites claim="end" label={copy.sourceLabel} /></p>
+        <ul class="places">{copy.end.places.map((p) => <li>{p}</li>)}</ul>
+        <footer class="credit">
+          <img src={withBase('/symmetrical-code.svg')} alt="" width="56" height="56" loading="lazy" />
+          <p>{copy.end.credit}</p>
+          <div class="actions">
+            <a class="button dark" href="https://www.symmetricalcode.com/">{copy.end.cta}</a>
+            <a class="button quiet" href="#hero">{copy.end.replay}</a>
+          </div>
+        </footer>
+        <section id="sources" class="sources" aria-labelledby="sources-title">
+          <h3 id="sources-title">{copy.end.sources}</h3>
+          <p class="sources-checked">{copy.end.sourcesChecked.replace('{date}', checkedDate)}</p>
+          <ol>
+            {SOURCES.map((s, i) => (
+              <li id={`source-${i + 1}`}>
+                <p>
+                  {s.author && `${s.author.endsWith('.') ? s.author : `${s.author}.`} `}
+                  <a href={s.href} lang="en">{s.title}</a>.{' '}
+                  {s.publisher}{s.year ? `, ${s.year}` : ''}.
+                </p>
+                <p class="source-confirms">{s.confirms[copy.lang]}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </section>
+  </main>
+</Page>
+
+<script>
+  import { $scene } from '../stage/state';
+  import { bindTheme } from '../stage/theme';
+  import { bindPicker, trackScroll } from '../stage/tracker';
+
+  trackScroll();
+  bindTheme(document.querySelector<HTMLButtonElement>('.bar-theme')!);
+  for (const list of document.querySelectorAll<HTMLElement>('[data-picker]')) bindPicker(list);
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.bar-lang a:not([aria-current])')) {
+    link.addEventListener('click', () => {
+      const { chapter } = $scene.get();
+      const base = link.getAttribute('href')!.split('#')[0]!;
+      link.setAttribute('href', chapter === 'hero' ? base : `${base}#${chapter}`);
+    });
+  }
+
+  const menu = document.querySelector<HTMLDetailsElement>('.bar-menu')!;
+  menu.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.open = false;
+  });
+  addEventListener('pointerdown', (e) => {
+    if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary')!.focus();
+  });
+
+  // The page is readable without the 3D model, so it loads after the text.
+  const stage = document.getElementById('stage')!;
+  import('../stage/stage')
+    .then(({ mountStage }) => mountStage(stage))
+    .catch((error) => {
+      stage.classList.add('is-flat');
+      console.warn('3D view unavailable, showing the flat diagram instead.', error);
+    });
+</script>

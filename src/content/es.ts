@@ -1,0 +1,242 @@
+import type { Verdict } from '../stage/facts';
+import type { EventId, KernelChoice, Layer, Person, Segment, TraceStop, UserlandChoice } from '../stage/state';
+
+export interface TraceStep { stop: TraceStop; returning?: boolean; title: string; text: string; code?: string }
+export interface TraceCommand { id: string; label: string; steps: TraceStep[] }
+
+export interface Copy {
+  lang: 'es' | 'en';
+  meta: { title: string; description: string };
+  site: string;
+  skip: string;
+  menu: string;
+  language: string;
+  theme: { toDark: string; toLight: string };
+  nav: { history: string; pieces: string; mix: string; trace: string; kernel: string; people: string; size: string };
+  hero: {
+    title: string; lead: string; install: string; hint: string;
+    doneTitle: string; done: string; remove: string; next: string;
+  };
+  legend: { gnu: string; linux: string; other: string };
+  stage: string;
+  flat: string;
+  history: { title: string; lead: string; events: Record<EventId, { year: string; title: string; text: string }> };
+  pieces: { title: string; lead: string; tags: Record<Layer, string>; items: Record<Layer, { name: string; origin: string; text: string; tryIt: string }> };
+  mix: {
+    title: string; lead: string; kernelLabel: string; userlandLabel: string;
+    kernels: Record<KernelChoice, string>; userlands: Record<UserlandChoice, string>;
+    outcomes: { boots: string; unshipped: string; fails: string };
+    verdicts: Record<Verdict, { name: string; text: string }>;
+    debateTitle: string; debate: string[];
+  };
+  trace: {
+    title: string; lead: string; choose: string; next: string; back: string; again: string; progress: string;
+    stops: Record<TraceStop, string>; commands: TraceCommand[];
+  };
+  kernel: { title: string; lead: string; items: Record<Segment, { name: string; text: string; tryIt: string }> };
+  people: { title: string; lead: string; items: Record<Person, { name: string; text: string }> };
+  size: {
+    title: string; lead: string; slider: string; lines: string; version: string; paper: string;
+    reference: string; note: string; metres: string; centimetres: string; locale: string;
+  };
+  end: { title: string; text: string; places: string[]; replay: string; credit: string; cta: string; sources: string; sourcesChecked: string };
+  sourceLabel: string;
+  tryLabel: string;
+}
+
+export const es: Copy = {
+  lang: 'es',
+  meta: {
+    title: 'El núcleo que faltaba: la historia de GNU y Linux',
+    description: 'Arma, abre y recorre un sistema operativo en 3D para entender qué es GNU, qué es Linux y por qué se necesitaron el uno al otro.',
+  },
+  site: 'El núcleo que faltaba',
+  skip: 'Saltar al contenido',
+  menu: 'Capítulos',
+  language: 'Idioma',
+  theme: { toDark: 'Cambiar a tema oscuro', toLight: 'Cambiar a tema claro' },
+  nav: {
+    history: 'Historia', pieces: 'Piezas', mix: 'Combinaciones', trace: 'Un comando',
+    kernel: 'El núcleo', people: 'Personas', size: 'Tamaño',
+  },
+  hero: {
+    title: 'El núcleo que faltaba',
+    lead: 'En 1991, el proyecto GNU tenía casi un sistema operativo completo. Solo le faltaba la pieza del centro. Ponla tú.',
+    install: 'Colocar el núcleo',
+    hint: 'También puedes arrastrar la pieza amarilla hasta el hueco.',
+    doneTitle: 'Ya arranca.',
+    done: 'Lo rojo es GNU. Lo amarillo es Linux. Juntos forman el sistema que mucha gente llama simplemente “Linux”.',
+    remove: 'Sacar el núcleo',
+    next: 'Ver cómo llegamos aquí',
+  },
+  legend: { gnu: 'GNU', linux: 'Linux', other: 'Otros proyectos' },
+  stage: 'Modelo 3D del sistema. Los textos de cada capítulo describen lo que muestra.',
+  flat: 'Tu navegador no pudo abrir el modelo 3D. Este corte muestra las mismas capas.',
+  history: {
+    title: 'Ocho años alrededor de un hueco',
+    lead: 'GNU se construyó de afuera hacia adentro. Baja y mira cómo se arma.',
+    events: {
+      unix: { year: '1969', title: 'Unix, el molde', text: 'Ken Thompson y Dennis Ritchie crean Unix en los laboratorios Bell. Son programas pequeños que cooperan alrededor de un núcleo. La idea se vuelve el molde de todo lo que sigue, pero el código tiene dueño.' },
+      gnu: { year: '1983', title: 'Un plan para rehacerlo libre', text: 'El 27 de septiembre, Richard Stallman anuncia GNU: un sistema compatible con Unix que cualquiera pueda usar, estudiar, modificar y compartir. Su nombre es un chiste recursivo: “GNU’s Not Unix”.' },
+      emacs: { year: '1985', title: 'Primero, dónde escribir', text: 'GNU Emacs, el editor, ya circula. Ese mismo año nace la Free Software Foundation para financiar el trabajo.' },
+      gcc: { year: '1987', title: 'La herramienta que hace las demás', text: 'Sale GCC, el compilador que convierte código en programas. Es el anillo que rodea todo: con él se construyen las otras piezas, y años después también Linux.' },
+      bash: { year: '1989', title: 'Una cáscara y una licencia', text: 'Brian Fox publica Bash, el intérprete de comandos. También aparece la GPL, una licencia que permite copiar y modificar, con una condición: quien distribuya su versión debe conservar esas mismas libertades.' },
+      gap: { year: '1990', title: 'Todo menos el centro', text: 'Las utilidades se publican y la biblioteca de C está muy avanzada. Falta el núcleo, la pieza que habla con la máquina. GNU empieza el suyo, Hurd, con un diseño ambicioso que avanza despacio.' },
+      linux: { year: '1991', title: 'Un pasatiempo en Helsinki', text: 'El 25 de agosto, Linus Torvalds, estudiante de 21 años, escribe que hace un sistema libre: “just a hobby, won’t be big and professional like gnu”. En septiembre sube la versión 0.01: 10,239 líneas.' },
+      gpl: { year: '1992', title: 'La pieza encaja', text: 'La primera licencia de Linux prohibía cobrar por distribuirlo. Torvalds lo cambia a la GPL, y el núcleo y las piezas de GNU ya pueden viajar juntos sin trabas.' },
+      distros: { year: '1993', title: 'Alguien lo arma por ti', text: 'Juntar las piezas a mano era difícil. Patrick Volkerding publica Slackware en julio e Ian Murdock anuncia Debian en agosto. Una distribución es eso: núcleo, herramientas, aplicaciones y una forma de instalarlas.' },
+      one: { year: '1994', title: 'Linux 1.0', text: 'En marzo, el núcleo llega a la versión 1.0 con 176,250 líneas. Ya tiene red y funciona en PC comunes.' },
+      git: { year: '2005', title: 'Una herramienta para miles de manos', text: 'El proyecto pierde el programa que usaba para coordinar cambios. Torvalds empieza a escribir Git en abril. Hoy lo usa casi toda la industria, dentro y fuera de Linux.' },
+      android: { year: '2008', title: 'Linux sin GNU', text: 'Llega el primer teléfono con Android. Usa el núcleo Linux, pero sus capas son otras. Es la prueba más clara de que Linux y GNU son cosas distintas.' },
+      top500: { year: '2017', title: 'Las 500 más rápidas', text: 'Desde noviembre, todas las supercomputadoras de la lista TOP500 usan sistemas con núcleo Linux.' },
+      today: { year: '2026', title: 'Linux 7.4', text: 'El 20 de diciembre sale la versión 7.4. El árbol de código ronda los 41.6 millones de líneas, y su corazón sigue siendo la misma pieza: la que conecta los programas con la máquina.' },
+    },
+  },
+  pieces: {
+    title: 'Ábrelo y mira qué hay',
+    lead: 'La palabra “kernel” es la semilla de una nuez. “Shell” es su cáscara. Elige una capa para distinguirla.',
+    tags: { apps: 'Aplicaciones', toolchain: 'GCC', bash: 'Bash', coreutils: 'Coreutils', glibc: 'glibc', kernel: 'Linux' },
+    items: {
+      apps: { name: 'Aplicaciones y escritorio', origin: 'Muchos proyectos', text: 'Lo que ves y tocas: ventanas, navegador, terminal. Aquí conviven programas de GNU, como Emacs, con los de cientos de proyectos independientes.', tryIt: 'echo $XDG_CURRENT_DESKTOP' },
+      toolchain: { name: 'GCC y herramientas', origin: 'GNU', text: 'El taller. GCC traduce el código fuente a instrucciones que el procesador entiende. No necesitas tenerlo abierto para usar el sistema, pero con él se fabricó buena parte de lo demás.', tryIt: 'gcc --version' },
+      bash: { name: 'Bash', origin: 'GNU', text: 'La cáscara. Lee lo que escribes, decide qué programa hace falta y lo pone a trabajar.', tryIt: 'echo $BASH_VERSION' },
+      coreutils: { name: 'Coreutils', origin: 'GNU', text: 'Unas cien herramientas pequeñas: ls enumera, cp copia, sort ordena. Cada una hace una cosa, y se combinan entre sí.', tryIt: 'ls --version' },
+      glibc: { name: 'glibc, la biblioteca de C', origin: 'GNU', text: 'La puerta al núcleo. Casi todos los programas pasan por ella para pedir algo: abrir un archivo, reservar memoria, escribir en pantalla.', tryIt: 'ldd --version' },
+      kernel: { name: 'Linux, el núcleo', origin: 'Linux', text: 'La única pieza que habla directamente con la máquina. Reparte el procesador, la memoria y los dispositivos entre todos los programas.', tryIt: 'uname -sr' },
+    },
+  },
+  mix: {
+    title: 'Cambia las piezas y verás la diferencia',
+    lead: 'GNU y Linux casi siempre van juntos, por eso se confunden. Sepáralos y prueba qué queda.',
+    kernelLabel: 'Núcleo',
+    userlandLabel: 'Capas a su alrededor',
+    kernels: { linux: 'Linux', hurd: 'GNU Hurd', none: 'Ninguno' },
+    userlands: { gnu: 'GNU', android: 'Android', busybox: 'musl y BusyBox', none: 'Ninguna' },
+    outcomes: { boots: 'Funciona', unshipped: 'Nadie lo distribuye', fails: 'No arranca' },
+    verdicts: {
+      'linux-gnu': { name: 'Debian, Ubuntu, Fedora, Arch…', text: 'La combinación más conocida. El núcleo es Linux y las herramientas básicas son de GNU.' },
+      'linux-android': { name: 'Android', text: 'Tiene Linux, pero casi nada de GNU: usa su propia biblioteca de C (Bionic) y su propio entorno para las apps.' },
+      'linux-busybox': { name: 'Alpine Linux', text: 'Linux con piezas más pequeñas en lugar de glibc y Coreutils. Es muy común dentro de contenedores.' },
+      'linux-none': { name: 'Kernel panic', text: 'El núcleo arranca, reconoce la máquina, busca el primer programa que debe ejecutar y no encuentra ninguno. Se detiene ahí.' },
+      'hurd-gnu': { name: 'Debian GNU/Hurd', text: 'GNU sin Linux. El núcleo que GNU empezó en 1990 existe y se puede instalar, aunque es experimental y admite poco hardware. En lugar de una sola pieza, reparte el trabajo entre varios servidores.' },
+      'hurd-android': { name: 'Una idea sin producto', text: 'Android depende de funciones propias de Linux. Habría que reescribir una parte importante para llevarlo a Hurd.' },
+      'hurd-busybox': { name: 'Una idea sin producto', text: 'musl está escrita para hablar con Linux. Para usarla con Hurd habría que adaptarla.' },
+      'hurd-none': { name: 'Un núcleo a solas', text: 'Pasa lo mismo que con Linux: sin programas a su alrededor, un núcleo no tiene a quién servir.' },
+      'none-any': { name: 'Archivos en un disco', text: 'Los programas están ahí, pero nadie los carga en memoria ni les da turno en el procesador. Así estaba GNU en 1990.' },
+      'none-none': { name: 'Una máquina apagada', text: 'Sin núcleo y sin programas solo queda el hardware.' },
+    },
+    debateTitle: 'Entonces, ¿cómo se llama?',
+    debate: [
+      'La Free Software Foundation pide decir “GNU/Linux”, porque el sistema combina ambos proyectos y el nombre corto borra a uno de ellos.',
+      'Muchas distribuciones y la mayoría de la gente dicen “Linux”: es más breve y es el nombre que se popularizó. Debian usa “GNU/Linux”.',
+      'Los dos usos son comunes. Lo importante es saber que “Linux”, en sentido estricto, es solo la pieza amarilla.',
+    ],
+  },
+  trace: {
+    title: 'Un comando, de la tecla al disco',
+    lead: 'Elige un comando y síguelo por dentro. Cada paso cruza una capa.',
+    choose: 'Comando',
+    next: 'Siguiente paso',
+    back: 'Paso anterior',
+    again: 'Repetir desde el inicio',
+    progress: 'Paso {n} de {total}',
+    stops: { apps: 'Terminal', bash: 'Bash', coreutils: 'Coreutils', glibc: 'glibc', kernel: 'Linux', chip: 'Hardware' },
+    commands: [
+      {
+        id: 'ls', label: 'ls',
+        steps: [
+          { stop: 'apps', title: 'Escribes dos letras', text: 'La terminal es solo una ventana. Recoge las teclas y las entrega a Bash cuando presionas Enter.', code: '$ ls' },
+          { stop: 'bash', title: 'Bash busca el programa', text: '“ls” no es parte de Bash. Lo busca en una lista de carpetas llamada PATH y lo encuentra.', code: 'PATH → /usr/bin/ls' },
+          { stop: 'kernel', title: 'Linux crea un proceso', text: 'Bash no puede ejecutar nada por su cuenta: se lo pide al núcleo, que crea un proceso y carga ls en memoria.', code: 'execve("/usr/bin/ls", ["ls"], …) = 0' },
+          { stop: 'coreutils', title: 'ls empieza a trabajar', text: 'No le diste una carpeta, así que usa la actual. Necesita abrirla.', code: 'opendir(".")' },
+          { stop: 'glibc', title: 'glibc traduce la petición', text: 'Convierte esa función en una llamada al sistema, el único idioma que el núcleo acepta.', code: 'opendir(".") → openat(AT_FDCWD, ".", …)' },
+          { stop: 'kernel', title: 'Linux revisa los permisos', text: 'Confirma que puedes leer la carpeta y averigua en qué sistema de archivos está. Le asigna el número 3.', code: 'openat(AT_FDCWD, ".", O_RDONLY|O_DIRECTORY) = 3' },
+          { stop: 'chip', title: 'El disco responde', text: 'ls pide los nombres. Si no están ya en memoria, Linux los trae del disco. La próxima vez los tendrá a mano y se saltará este paso.', code: 'getdents64(3, …)' },
+          { stop: 'coreutils', returning: true, title: 'ls ordena los nombres', text: 'Los datos regresan sin formato. ls los ordena y los acomoda en columnas.', code: 'fotos  notas.txt' },
+          { stop: 'kernel', returning: true, title: 'Otra vez por el núcleo', text: 'Escribir en pantalla también es una petición. Linux lleva el texto hasta la terminal.', code: 'write(1, "fotos  notas.txt\\n", 17) = 17' },
+          { stop: 'apps', returning: true, title: 'Lo ves', text: 'La terminal dibuja las letras y Bash vuelve a esperar. Todo esto suele tardar milésimas de segundo.', code: 'fotos  notas.txt' },
+        ],
+      },
+      {
+        id: 'cat', label: 'cat notas.txt',
+        steps: [
+          { stop: 'apps', title: 'Pides leer un archivo', text: 'La terminal entrega la línea completa a Bash.', code: '$ cat notas.txt' },
+          { stop: 'bash', title: 'Bash separa las palabras', text: 'La primera es el programa. El resto son datos para ese programa.', code: '["cat", "notas.txt"]' },
+          { stop: 'kernel', title: 'Linux crea un proceso', text: 'Carga cat en memoria y le entrega la lista de palabras.', code: 'execve("/usr/bin/cat", ["cat", "notas.txt"], …) = 0' },
+          { stop: 'coreutils', title: 'cat quiere abrir el archivo', text: 'cat no sabe nada de discos. Solo pide el archivo por su nombre.' },
+          { stop: 'glibc', title: 'glibc traduce la petición', text: 'La convierte en una llamada al sistema, igual que hizo con ls.', code: 'open("notas.txt") → openat(AT_FDCWD, "notas.txt", …)' },
+          { stop: 'kernel', title: 'Linux le da un número', text: 'Si tienes permiso, el núcleo abre el archivo y devuelve un 3. Desde ahora, “3” significa ese archivo para cat.', code: 'openat(AT_FDCWD, "notas.txt", O_RDONLY) = 3' },
+          { stop: 'chip', title: 'El disco entrega los datos', text: 'Linux los guarda también en memoria libre por si alguien los vuelve a pedir.' },
+          { stop: 'coreutils', returning: true, title: 'cat recibe el contenido', text: 'Doce bytes: las letras, el espacio y el salto de línea.', code: 'read(3, "Comprar pan\\n", 131072) = 12' },
+          { stop: 'kernel', returning: true, title: 'Otra vez por el núcleo', text: 'cat pide escribir lo mismo que leyó, sin cambiar nada. Linux lo lleva a la terminal.', code: 'write(1, "Comprar pan\\n", 12) = 12' },
+          { stop: 'apps', returning: true, title: 'Lo ves', text: 'La terminal dibuja el texto y cat termina.', code: 'Comprar pan' },
+        ],
+      },
+      {
+        id: 'echo', label: 'echo hola',
+        steps: [
+          { stop: 'apps', title: 'Pides un saludo', text: 'La terminal entrega la línea a Bash, como siempre.', code: '$ echo hola' },
+          { stop: 'bash', title: 'Esta vez Bash lo hace solo', text: 'Bash trae su propio echo, así que no busca ningún programa ni crea un proceso. Coreutils se queda sin trabajo.', code: 'type echo → echo is a shell builtin' },
+          { stop: 'glibc', title: 'glibc pide escribir', text: 'Aunque Bash resuelva todo por dentro, no puede tocar la pantalla. Necesita pedirlo.' },
+          { stop: 'kernel', title: 'Linux lleva el texto', text: 'Cinco bytes: cuatro letras y el salto de línea. No hace falta el disco.', code: 'write(1, "hola\\n", 5) = 5' },
+          { stop: 'apps', returning: true, title: 'Lo ves', text: 'Un camino más corto que el de ls, con la misma regla: todos pasan por el núcleo.', code: 'hola' },
+        ],
+      },
+    ],
+  },
+  kernel: {
+    title: 'Dentro de la pieza amarilla',
+    lead: 'El núcleo tiene cinco grandes trabajos. Toca un gajo o elige uno de la lista.',
+    items: {
+      processes: { name: 'Repartir el procesador', text: 'Hay más programas que procesadores. Linux les da turnos muy cortos y cambia tan rápido que parecen correr al mismo tiempo.', tryIt: 'ps -e | wc -l' },
+      memory: { name: 'Repartir la memoria', text: 'Cada programa cree tener la memoria para él solo. Linux mantiene esa ilusión e impide que uno lea lo que guarda otro.', tryIt: 'free -h' },
+      files: { name: 'Ordenar los archivos', text: 'Un disco, una memoria USB y una carpeta en red funcionan distinto. Linux los presenta como un solo árbol que empieza en “/”.', tryIt: 'findmnt /' },
+      network: { name: 'Conectar con la red', text: 'Parte los datos en paquetes, los manda y arma los que llegan. Los programas solo ven una conexión abierta.', tryIt: 'ss -t' },
+      drivers: { name: 'Hablar con los aparatos', text: 'Los controladores traducen las órdenes generales a las de cada tarjeta, teclado o cámara. Son la mayor parte del código del núcleo.', tryIt: 'lsmod' },
+    },
+  },
+  people: {
+    title: 'Quién hizo cada pieza',
+    lead: 'Miles de personas han trabajado en esto. Estas diez te ayudan a ubicar las piezas. Elige un nombre y verás la suya.',
+    items: {
+      stallman: { name: 'Richard Stallman', text: 'Inició GNU y la Free Software Foundation. Escribió las primeras versiones de GNU Emacs y GCC, y la primera GPL.' },
+      torvalds: { name: 'Linus Torvalds', text: 'Escribió la primera versión de Linux y todavía decide qué entra al núcleo. También creó Git.' },
+      unix: { name: 'Ken Thompson y Dennis Ritchie', text: 'Crearon Unix. Ritchie creó además el lenguaje C, en el que se escribió casi todo lo que ves aquí.' },
+      tanenbaum: { name: 'Andrew Tanenbaum', text: 'Escribió MINIX, un sistema pequeño para enseñar. Torvalds lo usaba cuando empezó Linux, y ambos discutieron en público sobre cómo debe ser un núcleo.' },
+      fox: { name: 'Brian Fox', text: 'Escribió Bash para la Free Software Foundation. Chet Ramey lo ha mantenido durante décadas.' },
+      mcgrath: { name: 'Roland McGrath', text: 'Empezó glibc en 1987, todavía adolescente, y siguió en el proyecto durante treinta años.' },
+      mackenzie: { name: 'David MacKenzie', text: 'Publicó en 1990 y 1991 las colecciones de herramientas que después se unieron en Coreutils.' },
+      murdock: { name: 'Ian Murdock', text: 'Fundó Debian: tomó todas las piezas y propuso armarlas en comunidad, con reglas claras.' },
+      sharp: { name: 'Sage Sharp', text: 'Escribió el controlador que hizo de Linux el primer sistema con soporte oficial para USB 3.0, en 2009.' },
+      ewing: { name: 'Larry Ewing', text: 'Dibujó a Tux, el pingüino de Linux, en 1996. Lo hizo con GIMP, otro programa libre.' },
+    },
+  },
+  size: {
+    title: 'De semilla a gigante',
+    lead: 'El volumen de la esfera es proporcional al código del núcleo. Mueve el control y compárala con la primera versión.',
+    slider: 'Versión de Linux',
+    lines: 'líneas de código',
+    version: 'Linux {v}, {y}',
+    paper: 'Impreso a 50 líneas por hoja, haría una pila de {h}.',
+    reference: 'La bolita de al lado es la versión 0.01, a la misma escala.',
+    note: 'Líneas totales, con comentarios. Las cifras vienen de fuentes distintas, así que tómalas como aproximadas.',
+    metres: 'm', centimetres: 'cm', locale: 'es-MX',
+  },
+  end: {
+    title: 'Ahora está en todas partes',
+    text: 'Es probable que hoy ya lo hayas usado varias veces sin verlo.',
+    places: [
+      'En los teléfonos con Android, que llevan el núcleo Linux.',
+      'En buena parte de los servidores que responden cuando abres una página.',
+      'En las 500 supercomputadoras de la lista TOP500.',
+      'En Marte: el helicóptero Ingenuity voló con Linux a bordo.',
+    ],
+    replay: 'Volver al principio',
+    credit: 'Diseñado y desarrollado por Symmetrical Code, estudio de software en Guanajuato, México.',
+    cta: 'Conoce el estudio',
+    sources: 'Fuentes',
+    sourcesChecked: 'Páginas revisadas el {date}.',
+  },
+  sourceLabel: 'Fuente',
+  tryLabel: 'En una terminal de GNU/Linux:',
+};
