@@ -235,7 +235,7 @@ export const es: Copy = {
     credit: 'Diseñado y desarrollado por Symmetrical Code, estudio de software en Guanajuato, México.',
     cta: 'Conoce el estudio',
     sources: 'Fuentes',
-    sourcesChecked: 'Páginas revisadas el {date}.',
+    sourcesChecked: 'Datos contrastados el {date}.',
   },
   sourceLabel: 'Fuente',
   tryLabel: 'En una terminal de GNU/Linux:',

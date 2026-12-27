@@ -15,7 +15,7 @@ export interface Source {
   confirms: { es: string; en: string };
 }
 
-/** Day on which every source was checked. */
+/** Day on which the facts were checked against these sources. */
 export const CHECKED = '2026-12-27';
 
 /** In citation order: the number shown on the page is the position in this list. */
