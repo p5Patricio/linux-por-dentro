@@ -1,11 +1,12 @@
 ---
 import type { Copy } from '../content/es';
 import { withBase } from '../content/paths';
+import { PHOTOS } from '../content/photos';
 import { CHECKED, SOURCES } from '../content/sources';
 import { EVENTS, LAYERS, PEOPLE, SEGMENTS } from '../stage/state';
 import Hero from '../islands/Hero';
 import Mix from '../islands/Mix';
-import Trace from '../islands/Trace';
+import Steps from '../islands/Steps';
 import Size from '../islands/Size';
 import Page from '../layouts/Page.astro';
 import Cites from './Cites.astro';
@@ -61,7 +62,7 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       </svg>
       <canvas role="img" aria-label={copy.stage}></canvas>
       {LAYERS.map((id) => <span class="tag" data-tag={id} aria-hidden="true">{copy.pieces.tags[id]}</span>)}
-      <span class="tag tag-signal" data-signal={JSON.stringify(copy.trace.stops)} aria-hidden="true"></span>
+      <span class="tag tag-signal" data-signal={JSON.stringify({ trace: copy.trace.stops, laptop: copy.laptop.stops, server: copy.server.stops })} aria-hidden="true"></span>
       <p class="stage-note">{copy.flat}</p>
     </div>
 
@@ -117,11 +118,11 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       </div>
     </section>
 
-    <section id="trace" data-chapter="trace" class="chapter chapter-right">
+    <section id="trace" data-chapter="trace" class="chapter chapter-steps chapter-right">
       <div class="text">
         <h2>{copy.trace.title}</h2>
         <p class="lead">{copy.trace.lead}</p>
-        <Trace client:visible copy={copy.trace} />
+        <Steps client:visible chapter="trace" copy={copy.trace} controls={copy.steps} />
       </div>
     </section>
 
@@ -134,12 +135,30 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       </div>
     </section>
 
+    <section id="laptop" data-chapter="laptop" class="chapter chapter-steps chapter-right">
+      <div class="text">
+        <h2>{copy.laptop.title}</h2>
+        <p class="lead">{copy.laptop.lead}<Cites claim="laptop" label={copy.sourceLabel} /></p>
+        <Steps client:visible chapter="laptop" copy={copy.laptop} controls={copy.steps} />
+      </div>
+    </section>
+
+    <section id="server" data-chapter="server" class="chapter chapter-steps">
+      <div class="text">
+        <h2>{copy.server.title}</h2>
+        <p class="lead">{copy.server.lead}<Cites claim="server" label={copy.sourceLabel} /></p>
+        <Steps client:visible chapter="server" copy={copy.server} controls={copy.steps} />
+        <p class="note">{copy.server.note}</p>
+      </div>
+    </section>
+
     <section id="people" data-chapter="people" class="chapter chapter-right">
       <div class="text">
         <h2>{copy.people.title}</h2>
         <p class="lead">{copy.people.lead}</p>
         <Picker field="person" label={copy.people.title} sourceLabel={copy.sourceLabel}
-          items={PEOPLE.map((id) => ({ id, ...copy.people.items[id], claim: `people.${id}` as const }))} />
+          items={PEOPLE.map((id) => ({ id, ...copy.people.items[id], claim: `people.${id}` as const, photos: PHOTOS[id] ?? [] }))}
+          photoCopy={copy.people} />
       </div>
     </section>
 
@@ -159,6 +178,7 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
         <footer class="credit">
           <img src={withBase('/symmetrical-code.svg')} alt="" width="56" height="56" loading="lazy" />
           <p>{copy.end.credit}</p>
+          <p class="note">{copy.end.tux}</p>
           <div class="actions">
             <a class="button dark" href="https://www.symmetricalcode.com/">{copy.end.cta}</a>
             <a class="button quiet" href="#hero">{copy.end.replay}</a>

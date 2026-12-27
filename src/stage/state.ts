@@ -1,7 +1,7 @@
 import { map } from 'nanostores';
 
 export const CHAPTERS = [
-  'hero', 'history', 'pieces', 'mix', 'trace', 'kernel', 'people', 'size', 'end',
+  'hero', 'history', 'pieces', 'mix', 'trace', 'kernel', 'laptop', 'server', 'people', 'size', 'end',
 ] as const;
 export type Chapter = (typeof CHAPTERS)[number];
 
@@ -15,7 +15,7 @@ export const SEGMENTS = ['processes', 'memory', 'files', 'network', 'drivers'] a
 export type Segment = (typeof SEGMENTS)[number];
 
 export const EVENTS = [
-  'unix', 'gnu', 'emacs', 'gcc', 'bash', 'gap', 'linux', 'gpl', 'distros', 'one', 'git', 'android', 'top500', 'today',
+  'unix', 'gnu', 'emacs', 'gcc', 'bash', 'gap', 'linux', 'gpl', 'distros', 'one', 'tux', 'git', 'android', 'top500', 'today',
 ] as const;
 export type EventId = (typeof EVENTS)[number];
 
@@ -30,6 +30,14 @@ export type UserlandChoice = 'gnu' | 'android' | 'busybox' | 'none';
 /** Where the signal is while a command runs. `chip` is the hardware. */
 export type TraceStop = Exclude<Layer, 'toolchain'> | 'chip';
 
+/** Where the signal is inside the laptop and the server. */
+export const LAPTOP_PARTS = ['keyboard', 'program', 'screen', 'kernel', 'cpu', 'memory', 'disk', 'wifi', 'battery'] as const;
+export type LaptopPart = (typeof LAPTOP_PARTS)[number];
+export const SERVER_NODES = ['client', 'card', 'kernel', 'web', 'app', 'database', 'disk'] as const;
+export type ServerNode = (typeof SERVER_NODES)[number];
+/** `crowd`: many visitors at once. `down`: the application has stopped. */
+export type ServerLoad = 'crowd' | 'down';
+
 export interface SceneState {
   chapter: Chapter;
   installed: boolean;
@@ -39,6 +47,10 @@ export interface SceneState {
   userland: UserlandChoice;
   stop: TraceStop;
   returning: boolean;
+  part: LaptopPart;
+  asleep: boolean;
+  node: ServerNode;
+  load: ServerLoad | null;
   segment: Segment | null;
   person: Person | null;
   release: number;
@@ -53,6 +65,10 @@ export const INITIAL: SceneState = {
   userland: 'gnu',
   stop: 'apps',
   returning: false,
+  part: 'keyboard',
+  asleep: false,
+  node: 'client',
+  load: null,
   segment: null,
   person: null,
   release: 0,

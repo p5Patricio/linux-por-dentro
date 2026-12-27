@@ -6,6 +6,7 @@ import {
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { KERNEL_RADIUS, PALETTE, SHELL_RADII } from './derive';
+import { buildLaptop, buildServer, buildTux } from './props';
 import { SEGMENTS, SHELLS, type Layer, type Segment, type Shell } from './state';
 
 const UP = new Vector3(0, 1, 0);
@@ -333,5 +334,9 @@ export function buildMachine() {
   root.add(signal);
 
   const reference = new Mesh(new SphereGeometry(1, 40, 28), plastic(PALETTE.linux, 0.3));
-  return { root, shells, toolchain, kernel, ghost, signal, reference };
+  const tux = buildTux();
+  const laptop = buildLaptop();
+  const server = buildServer();
+  root.add(tux.group, laptop.group, server.group);
+  return { root, shells, toolchain, kernel, ghost, signal, reference, tux, laptop, server };
 }

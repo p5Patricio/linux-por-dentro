@@ -1,1 +1,1 @@
-{"version":"0.0.1","configurations":[{"name":"missing-kernel","runtimeExecutable":"pnpm","runtimeArgs":["dev","--port","4330"],"port":4330}]}
+{"version":"0.0.1","configurations":[{"name":"linux-por-dentro","runtimeExecutable":"pnpm","runtimeArgs":["dev","--port","4330"],"port":4330}]}

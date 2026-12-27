@@ -4,7 +4,7 @@ import { $scene } from './state';
 
 export type Theme = 'light' | 'dark';
 
-const KEY = 'missing-kernel:theme';
+const KEY = 'linux-por-dentro:theme';
 const POINTS = 240;
 const FRAMES = 24;
 

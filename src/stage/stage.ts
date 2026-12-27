@@ -3,12 +3,12 @@ import {
   PMREMGenerator, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { deriveScene, KERNEL_RADIUS, SHELL_RADII } from './derive';
+import { deriveScene, KERNEL_RADIUS, LID_HINGE, SERVER_AT, SHELL_RADII } from './derive';
 import { RELEASES } from './facts';
 import { GROUNDS, TEXT_SIDE } from './grounds';
 import { buildMachine, type Paint } from './machine';
 import { Springs } from './spring';
-import { $scene, LAYERS, SHELLS, type Layer, type SceneState, type Segment, type TraceStop } from './state';
+import { $scene, LAYERS, SHELLS, type Layer, LAPTOP_PARTS, SERVER_NODES, type SceneState, type Segment } from './state';
 import { $theme } from './theme';
 
 const WIDE = '(min-width: 900px)';
@@ -74,7 +74,11 @@ export function mountStage(host: HTMLElement) {
 
   function retarget(snap = calm.matches) {
     const t = deriveScene(entry ? { ...state, installed: false } : state);
-    if (entry) Object.assign(t.kernel, { x: 0, y: entry === 'over' ? 1.5 : 0, z: 0 });
+    if (entry) {
+      Object.assign(t.kernel, { x: 0, y: entry === 'over' ? 1.5 : 0, z: 0 });
+      // Tux jumps off to the raised lid.
+      Object.assign(t.tux, { x: 0, y: t.layers.apps.up + SHELL_RADII.apps[1], z: 0 });
+    }
     const v: Record<string, number> = {};
     const paint = (name: string, hex: string) => {
       color.set(hex);
@@ -91,17 +95,25 @@ export function mountStage(host: HTMLElement) {
       'toolchain.present': t.toolchain.present, 'toolchain.dim': t.toolchain.dim, 'toolchain.turn': t.toolchain.turn,
       'kernel.present': t.kernel.present, 'kernel.scale': t.kernel.scale, 'kernel.split': t.kernel.split, 'kernel.dim': t.kernel.dim,
       'signal.on': t.signal.on, 'signal.x': t.signal.x, 'signal.y': t.signal.y, 'signal.z': t.signal.z,
+      'tux.on': t.tux.on, 'tux.x': t.tux.x, 'tux.y': t.tux.y, 'tux.z': t.tux.z,
+      'laptop.on': t.laptop.on, 'laptop.open': t.laptop.open,
+      'server.on': t.server.on, 'server.crowd': t.server.crowd, 'server.down': t.server.down,
       ghost: t.ghost, reference: t.reference,
       yaw: t.camera.yaw + turn.yaw, pitch: t.camera.pitch + turn.pitch, tilt: t.camera.tilt, fit: t.camera.fit, lookY: t.camera.y,
       shift: wide.matches ? (TEXT_SIDE[state.chapter] === 'left' ? 0.22 : -0.22) : 0,
     });
-    if (drag?.kind === 'kernel') Object.assign(v, { 'kernel.x': held.x, 'kernel.y': held.y, 'kernel.z': held.z });
+    if (drag?.kind === 'kernel') {
+      Object.assign(v, { 'kernel.x': held.x, 'kernel.y': held.y, 'kernel.z': held.z });
+      Object.assign(v, { 'tux.x': held.x, 'tux.y': held.y + KERNEL_RADIUS - 0.04, 'tux.z': held.z });
+    }
     else Object.assign(v, { 'kernel.x': t.kernel.x, 'kernel.y': t.kernel.y, 'kernel.z': t.kernel.z });
     paint('toolchain', t.toolchain.color);
     paint('kernel', t.kernel.color);
     const currentGround = GROUNDS[state.chapter][$theme.get()];
     paint('ground', currentGround.bg);
     machine.ghost.material.color.set(currentGround.fg);
+    for (const id of LAPTOP_PARTS) v[`laptop.${id}`] = id === t.laptop.lit ? 0 : 0.5;
+    for (const id of SERVER_NODES) v[`server.${id}`] = id === t.server.lit ? 0 : 0.5;
     for (const { id } of machine.kernel.segments) {
       const chosen = t.kernel.segment;
       v[`${id}.pop`] = chosen === id ? 1 : 0;
@@ -193,6 +205,29 @@ export function mountStage(host: HTMLElement) {
     }
     machine.ghost.material.opacity = Math.min(1, Math.max(0, g('ghost'))) * 0.75;
 
+    const { tux, laptop, server } = machine;
+    show(tux.group, g('tux.on'));
+    tux.group.position.set(g('tux.x'), g('tux.y'), g('tux.z'));
+    // Always looks at the reader, whichever way the machine turns.
+    tux.group.rotation.set(0, 0.22 - g('yaw'), 0);
+
+    show(laptop.group, g('laptop.on'));
+    if (laptop.group.visible) {
+      // A closed lid rests on the keys instead of cutting through them.
+      laptop.lid.position.y = LID_HINGE[1] + (1 - g('laptop.open')) * 0.15;
+      laptop.lid.rotation.x = -0.2 + (1 - g('laptop.open')) * (Math.PI / 2 + 0.2);
+      apply(laptop.fixed, '', 0.3);
+      for (const [id, paints] of Object.entries(laptop.parts)) apply(paints, '', g(`laptop.${id}`));
+    }
+    show(server.group, g('server.on'));
+    if (server.group.visible) {
+      apply(server.fixed, '', 0.25);
+      for (const [id, paints] of Object.entries(server.parts)) apply(paints, '', g(`server.${id}`));
+      for (const phone of server.crowd) show(phone, g('server.crowd'));
+      server.app.rotation.z = g('server.down') * -0.5;
+      server.app.position.y = SERVER_AT.app[1] - g('server.down') * 0.12;
+    }
+
     show(machine.signal, g('signal.on'));
     machine.signal.position.set(g('signal.x'), g('signal.y'), g('signal.z'));
 
@@ -221,12 +256,14 @@ export function mountStage(host: HTMLElement) {
 
   const anchor = new Vector3();
   const signalTag = host.querySelector<HTMLElement>('[data-signal]')!;
-  const stopNames = JSON.parse(signalTag.dataset.signal!) as Record<TraceStop, string>;
+  const stopNames = JSON.parse(signalTag.dataset.signal!) as Record<'trace' | 'laptop' | 'server', Record<string, string>>;
   function placeTags() {
-    const tracing = state.chapter === 'trace';
+    const { chapter } = state;
+    const tracing = chapter === 'trace' || chapter === 'laptop' || chapter === 'server';
     host.classList.toggle('has-signal', tracing);
     if (tracing) {
-      signalTag.textContent = stopNames[state.stop];
+      const stop = { trace: state.stop, laptop: state.part, server: state.node }[chapter];
+      signalTag.textContent = stopNames[chapter][stop]!;
       machine.signal.getWorldPosition(anchor).project(camera);
       const x = ((anchor.x + 1) / 2) * size.w;
       const y = ((1 - anchor.y) / 2) * size.h;

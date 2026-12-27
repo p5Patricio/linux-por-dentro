@@ -1,7 +1,7 @@
 import type { EventId, Person } from '../stage/state';
 
 /** A statement on the page that needs backing. */
-export type Claim = `history.${EventId}` | `people.${Person}` | 'pieces' | 'mix' | 'size' | 'end';
+export type Claim = `history.${EventId}` | `people.${Person}` | 'pieces' | 'mix' | 'laptop' | 'server' | 'size' | 'end';
 
 export interface Source {
   /** Who wrote it. Left out when the publisher is the author. */
@@ -156,6 +156,56 @@ export const SOURCES: Source[] = [
     confirms: { es: 'musl se construye sobre las llamadas al sistema de Linux.', en: 'musl being built on the Linux system calls.' },
   },
   {
+    title: 'Usage statistics of Linux for websites', publisher: 'W3Techs', year: 2026, href: 'https://w3techs.com/technologies/details/os-linux',
+    claims: ['server', 'end'],
+    confirms: { es: 'Linux en el 65.1 % de los sitios cuyo sistema se conoce, el 27 de diciembre de 2026.', en: 'Linux on 65.1% of the sites whose system is known, on 27 December 2026.' },
+  },
+  {
+    title: 'Beginner’s Guide', publisher: 'nginx', href: 'https://nginx.org/en/docs/beginners_guide.html',
+    claims: ['server'],
+    confirms: { es: 'nginx reparte las peticiones entre pocos procesos.', en: 'nginx sharing requests among a few processes.' },
+  },
+  {
+    title: 'epoll(7)', publisher: 'Linux man-pages', href: 'https://man7.org/linux/man-pages/man7/epoll.7.html',
+    claims: ['server'],
+    confirms: { es: 'El aviso de qué conexiones están listas.', en: 'The notice of which connections are ready.' },
+  },
+  {
+    title: 'namespaces(7)', publisher: 'Linux man-pages', href: 'https://man7.org/linux/man-pages/man7/namespaces.7.html',
+    claims: ['server'],
+    confirms: { es: 'Cómo aísla Linux los contenedores.', en: 'How Linux isolates containers.' },
+  },
+  {
+    title: 'cgroups(7)', publisher: 'Linux man-pages', href: 'https://man7.org/linux/man-pages/man7/cgroups.7.html',
+    claims: ['server'],
+    confirms: { es: 'Los límites de procesador y memoria.', en: 'The processor and memory limits.' },
+  },
+  {
+    title: 'systemd.service(5)', publisher: 'Linux man-pages', href: 'https://man7.org/linux/man-pages/man5/systemd.service.5.html',
+    claims: ['server'],
+    confirms: { es: 'El reinicio automático de un servicio.', en: 'The automatic restart of a service.' },
+  },
+  {
+    title: 'Linux Input Subsystem', publisher: 'kernel.org', href: 'https://www.kernel.org/doc/html/latest/input/input.html',
+    claims: ['laptop'],
+    confirms: { es: 'Cómo se convierte una tecla en un evento.', en: 'How a key becomes an event.' },
+  },
+  {
+    title: 'Memory Management Concepts', publisher: 'kernel.org', href: 'https://www.kernel.org/doc/html/latest/admin-guide/mm/concepts.html',
+    claims: ['laptop'],
+    confirms: { es: 'La copia en memoria de los archivos leídos.', en: 'The in-memory copy of files that were read.' },
+  },
+  {
+    title: 'NAPI', publisher: 'kernel.org', href: 'https://www.kernel.org/doc/html/latest/networking/napi.html',
+    claims: ['laptop', 'server'],
+    confirms: { es: 'La tarjeta de red avisa al núcleo cuando llega algo.', en: 'The network card telling the kernel that something arrived.' },
+  },
+  {
+    title: 'System Sleep States', publisher: 'kernel.org', href: 'https://www.kernel.org/doc/html/latest/admin-guide/pm/sleep-states.html',
+    claims: ['laptop'],
+    confirms: { es: 'Al suspender, la memoria conserva su contenido.', en: 'Memory keeping its contents during suspend.' },
+  },
+  {
     title: 'Tanenbaum–Torvalds debate', publisher: 'Wikipedia', href: 'https://en.wikipedia.org/wiki/Tanenbaum%E2%80%93Torvalds_debate',
     claims: ['people.tanenbaum'],
     confirms: { es: 'La discusión pública sobre el diseño del núcleo.', en: 'The public argument over kernel design.' },
@@ -172,7 +222,7 @@ export const SOURCES: Source[] = [
   },
   {
     title: 'Tux (mascot)', publisher: 'Wikipedia', href: 'https://en.wikipedia.org/wiki/Tux_(mascot)',
-    claims: ['people.ewing'],
+    claims: ['history.tux', 'people.ewing'],
     confirms: { es: 'Larry Ewing dibujó a Tux en 1996 con GIMP.', en: 'Larry Ewing drawing Tux in 1996 with GIMP.' },
   },
   {

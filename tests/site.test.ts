@@ -49,7 +49,7 @@ describe('sources', () => {
     const valid = new Set<string>([
       ...EVENTS.map((id) => `history.${id}`),
       ...PEOPLE.map((id) => `people.${id}`),
-      'pieces', 'mix', 'size', 'end',
+      'pieces', 'mix', 'laptop', 'server', 'size', 'end',
     ]);
     for (const source of SOURCES) {
       expect(source.claims.length).toBeGreaterThan(0);

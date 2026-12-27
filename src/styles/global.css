@@ -216,6 +216,20 @@ html:is([data-chapter='kernel'], [data-chapter='size']) .is-flat .poster-shells 
 .try { font-size: 1rem; }
 .try code { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 0.4rem; background: color-mix(in srgb, var(--fg) 14%, transparent); overflow-wrap: anywhere; }
 
+/* Portraits */
+.picker .has-face::before { display: none; }
+.faces { display: flex; flex: none; width: 4.75rem; }
+.faces img, .face-blank {
+  width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px var(--fg);
+}
+.faces img + img { margin-inline-start: -1.25rem; }
+.face-blank { display: grid; place-items: center; font-weight: 800; font-size: 1rem; }
+details[open] .faces img, details[open] .face-blank { box-shadow: 0 0 0 4px var(--linux), 0 0 0 5.5px var(--ink); }
+.portraits { display: flex; flex-wrap: wrap; gap: 1rem; }
+.portraits figure { display: grid; gap: 0.5rem; width: min(100%, 11.5rem); align-content: start; }
+.portraits img { width: 100%; height: auto; border-radius: 50%; }
+.portraits figcaption { font-size: 0.875rem; line-height: 1.35; }
+
 /* Choices */
 .mix, .trace, .size { display: grid; gap: 1.25rem; }
 .choice legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
@@ -306,6 +320,9 @@ input[type='range']::-moz-range-thumb { width: 2.2rem; height: 2.2rem; border: 2
     padding-block: calc(var(--bar) + 3rem) 6rem; scroll-margin-top: 0; pointer-events: none;
   }
   .chapter-hero { min-height: 100svh; padding-block: calc(var(--bar) + 1.5rem) 2.5rem; }
+  /* Long walkthroughs start high, so the explanation of each step is on screen. */
+  .chapter-steps { align-content: start; padding-top: calc(var(--bar) + clamp(1rem, 4svh, 4rem)); }
+  .chapter-steps .trace, .chapter-steps .text { gap: 1rem; }
   .chapter-right { justify-items: end; }
   .text { width: min(39vw, 36rem); }
   .chapter-hero .text { width: 45vw; max-width: 44rem; gap: 2rem; }
@@ -315,7 +332,7 @@ input[type='range']::-moz-range-thumb { width: 2.2rem; height: 2.2rem; border: 2
   .sources { scroll-margin-top: 0; }
   .sources li { scroll-margin-top: 1.5rem; }
 }
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   .bar-nav { display: flex; }
   .bar-menu { display: none; }
 }

@@ -1,8 +1,16 @@
 import type { Verdict } from '../stage/facts';
-import type { EventId, KernelChoice, Layer, Person, Segment, TraceStop, UserlandChoice } from '../stage/state';
+import type {
+  EventId, KernelChoice, LaptopPart, Layer, Person, Segment, ServerLoad, ServerNode, TraceStop, UserlandChoice,
+} from '../stage/state';
 
-export interface TraceStep { stop: TraceStop; returning?: boolean; title: string; text: string; code?: string }
-export interface TraceCommand { id: string; label: string; steps: TraceStep[] }
+export interface Step<S extends string> {
+  stop: S; title: string; text: string; code?: string;
+  returning?: boolean; asleep?: boolean; load?: ServerLoad;
+}
+export interface StepsCopy<S extends string> {
+  title: string; lead: string; choose: string;
+  stops: Record<S, string>; commands: { id: string; label: string; steps: Step<S>[] }[];
+}
 
 export interface Copy {
   lang: 'es' | 'en';
@@ -12,7 +20,7 @@ export interface Copy {
   menu: string;
   language: string;
   theme: { toDark: string; toLight: string };
-  nav: { history: string; pieces: string; mix: string; trace: string; kernel: string; people: string; size: string };
+  nav: { history: string; pieces: string; mix: string; trace: string; kernel: string; laptop: string; server: string; people: string; size: string };
   hero: {
     title: string; lead: string; install: string; hint: string;
     doneTitle: string; done: string; remove: string; next: string;
@@ -29,17 +37,17 @@ export interface Copy {
     verdicts: Record<Verdict, { name: string; text: string }>;
     debateTitle: string; debate: string[];
   };
-  trace: {
-    title: string; lead: string; choose: string; next: string; back: string; again: string; progress: string;
-    stops: Record<TraceStop, string>; commands: TraceCommand[];
-  };
+  steps: { next: string; back: string; again: string; progress: string };
+  trace: StepsCopy<TraceStop>;
+  laptop: StepsCopy<LaptopPart>;
+  server: StepsCopy<ServerNode> & { note: string };
   kernel: { title: string; lead: string; items: Record<Segment, { name: string; text: string; tryIt: string }> };
-  people: { title: string; lead: string; items: Record<Person, { name: string; text: string }> };
+  people: { title: string; lead: string; photo: string; cropped: string; noPhoto: string; items: Record<Person, { name: string; text: string }> };
   size: {
     title: string; lead: string; slider: string; lines: string; version: string; paper: string;
     reference: string; note: string; metres: string; centimetres: string; locale: string;
   };
-  end: { title: string; text: string; places: string[]; replay: string; credit: string; cta: string; sources: string; sourcesChecked: string };
+  end: { title: string; text: string; places: string[]; replay: string; credit: string; cta: string; tux: string; sources: string; sourcesChecked: string };
   sourceLabel: string;
   tryLabel: string;
 }
@@ -47,21 +55,21 @@ export interface Copy {
 export const es: Copy = {
   lang: 'es',
   meta: {
-    title: 'El núcleo que faltaba: la historia de GNU y Linux',
+    title: 'Linux por dentro: la historia de GNU y Linux en 3D',
     description: 'Arma, abre y recorre un sistema operativo en 3D para entender qué es GNU, qué es Linux y por qué se necesitaron el uno al otro.',
   },
-  site: 'El núcleo que faltaba',
+  site: 'Linux por dentro',
   skip: 'Saltar al contenido',
   menu: 'Capítulos',
   language: 'Idioma',
   theme: { toDark: 'Cambiar a tema oscuro', toLight: 'Cambiar a tema claro' },
   nav: {
     history: 'Historia', pieces: 'Piezas', mix: 'Combinaciones', trace: 'Un comando',
-    kernel: 'El núcleo', people: 'Personas', size: 'Tamaño',
+    kernel: 'El núcleo', laptop: 'Laptop', server: 'Servidores', people: 'Personas', size: 'Tamaño',
   },
   hero: {
     title: 'El núcleo que faltaba',
-    lead: 'En 1991, el proyecto GNU tenía casi un sistema operativo completo. Solo le faltaba la pieza del centro. Ponla tú.',
+    lead: 'En 1991, el proyecto GNU tenía casi un sistema operativo completo. Solo le faltaba la pieza del centro, y Tux la trae consigo. Ponla tú.',
     install: 'Colocar el núcleo',
     hint: 'También puedes arrastrar la pieza amarilla hasta el hueco.',
     doneTitle: 'Ya arranca.',
@@ -86,6 +94,7 @@ export const es: Copy = {
       gpl: { year: '1992', title: 'La pieza encaja', text: 'La primera licencia de Linux prohibía cobrar por distribuirlo. Torvalds lo cambia a la GPL, y el núcleo y las piezas de GNU ya pueden viajar juntos sin trabas.' },
       distros: { year: '1993', title: 'Alguien lo arma por ti', text: 'Juntar las piezas a mano era difícil. Patrick Volkerding publica Slackware en julio e Ian Murdock anuncia Debian en agosto. Una distribución es eso: núcleo, herramientas, aplicaciones y una forma de instalarlas.' },
       one: { year: '1994', title: 'Linux 1.0', text: 'En marzo, el núcleo llega a la versión 1.0 con 176,250 líneas. Ya tiene red y funciona en PC comunes.' },
+      tux: { year: '1996', title: 'Linux tiene cara', text: 'Torvalds quiere un pingüino como mascota y Larry Ewing dibuja a Tux: contento, redondo y recién comido. Desde entonces acompaña al núcleo a todas partes.' },
       git: { year: '2005', title: 'Una herramienta para miles de manos', text: 'El proyecto pierde el programa que usaba para coordinar cambios. Torvalds empieza a escribir Git en abril. Hoy lo usa casi toda la industria, dentro y fuera de Linux.' },
       android: { year: '2008', title: 'Linux sin GNU', text: 'Llega el primer teléfono con Android. Usa el núcleo Linux, pero sus capas son otras. Es la prueba más clara de que Linux y GNU son cosas distintas.' },
       top500: { year: '2017', title: 'Las 500 más rápidas', text: 'Desde noviembre, todas las supercomputadoras de la lista TOP500 usan sistemas con núcleo Linux.' },
@@ -132,14 +141,11 @@ export const es: Copy = {
       'Los dos usos son comunes. Lo importante es saber que “Linux”, en sentido estricto, es solo la pieza amarilla.',
     ],
   },
+  steps: { next: 'Siguiente paso', back: 'Paso anterior', again: 'Repetir desde el inicio', progress: 'Paso {n} de {total}' },
   trace: {
     title: 'Un comando, de la tecla al disco',
     lead: 'Elige un comando y síguelo por dentro. Cada paso cruza una capa.',
     choose: 'Comando',
-    next: 'Siguiente paso',
-    back: 'Paso anterior',
-    again: 'Repetir desde el inicio',
-    progress: 'Paso {n} de {total}',
     stops: { apps: 'Terminal', bash: 'Bash', coreutils: 'Coreutils', glibc: 'glibc', kernel: 'Linux', chip: 'Hardware' },
     commands: [
       {
@@ -195,9 +201,102 @@ export const es: Copy = {
       drivers: { name: 'Hablar con los aparatos', text: 'Los controladores traducen las órdenes generales a las de cada tarjeta, teclado o cámara. Son la mayor parte del código del núcleo.', tryIt: 'lsmod' },
     },
   },
+  laptop: {
+    title: 'Linux dentro de tu laptop',
+    lead: 'Ningún programa toca el teclado, el disco ni la pantalla. Todo pasa por la esfera amarilla. Elige qué hacer y síguelo.',
+    choose: 'Qué haces',
+    stops: { keyboard: 'Teclado', program: 'Programa', kernel: 'Linux', cpu: 'Procesador', memory: 'Memoria', disk: 'Disco', wifi: 'Wi-Fi', battery: 'Batería', screen: 'Pantalla' },
+    commands: [
+      {
+        id: 'key', label: 'Presionar una tecla',
+        steps: [
+          { stop: 'keyboard', title: 'Presionas la A', text: 'El teclado no sabe de letras. Solo avisa qué tecla bajó, con un número.' },
+          { stop: 'kernel', title: 'Linux recibe el aviso', text: 'El controlador del teclado convierte esa señal en un evento que se entiende igual en cualquier modelo de teclado.', code: 'EV_KEY  KEY_A  1' },
+          { stop: 'program', title: 'El programa decide', text: 'El escritorio pasa el evento a la ventana que tienes al frente. Ahí la tecla se vuelve una “a”, según el idioma de tu teclado.' },
+          { stop: 'kernel', title: 'Ahora hay que dibujarla', text: 'La ventana cambió, pero el escritorio tampoco puede tocar la pantalla. Entrega la imagen nueva al controlador de gráficos de Linux.' },
+          { stop: 'screen', title: 'Aparece la letra', text: 'Todo el viaje tarda milésimas de segundo y se repite con cada tecla.' },
+        ],
+      },
+      {
+        id: 'photo', label: 'Abrir una foto',
+        steps: [
+          { stop: 'program', title: 'Haces doble clic', text: 'El visor pide la foto por su nombre. No sabe en qué disco está ni cómo se lee.', code: 'openat(AT_FDCWD, "playa.jpg", O_RDONLY)' },
+          { stop: 'kernel', title: 'Linux la localiza', text: 'Revisa que tengas permiso y consulta el sistema de archivos para saber en qué parte del disco está.' },
+          { stop: 'disk', title: 'El disco entrega los datos', text: 'El controlador pide justo esos bloques. El programa espera mientras otros usan el procesador.' },
+          { stop: 'memory', title: 'Linux guarda una copia', text: 'Los datos quedan en memoria. Si abres la foto otra vez, saldrá de ahí, mucho más rápido.' },
+          { stop: 'cpu', title: 'El procesador hace las cuentas', text: 'Un JPG viene comprimido. El visor lo descomprime en los turnos de procesador que Linux le da.' },
+          { stop: 'screen', title: 'Ves la foto', text: 'La imagen llega a la pantalla por el mismo camino que la letra: a través del núcleo.' },
+        ],
+      },
+      {
+        id: 'web', label: 'Cargar una página',
+        steps: [
+          { stop: 'program', title: 'Escribes una dirección', text: 'El navegador pide una conexión con otra computadora. No sabe si usas Wi-Fi o cable.', code: 'connect(5, {sin_port=htons(443), …})' },
+          { stop: 'kernel', title: 'Linux arma los paquetes', text: 'Parte la petición en pedazos pequeños y escribe en cada uno a dónde va.' },
+          { stop: 'wifi', title: 'La tarjeta los manda', text: 'El controlador le indica a la tarjeta Wi-Fi qué enviar. La respuesta vuelve por el aire, también en pedazos.' },
+          { stop: 'memory', title: 'Los pedazos se juntan', text: 'Linux los ordena en memoria, pide de nuevo los que falten y se los entrega al navegador.' },
+          { stop: 'screen', title: 'Aparece la página', text: 'Del otro lado respondió un servidor. Es muy probable que también usara Linux: míralo en el siguiente capítulo.' },
+        ],
+      },
+      {
+        id: 'lid', label: 'Cerrar la tapa',
+        steps: [
+          { stop: 'kernel', asleep: true, title: 'Cierras la tapa', text: 'Un sensor avisa a Linux. Lo habitual es que el sistema decida suspender la laptop.' },
+          { stop: 'cpu', asleep: true, title: 'Todo se detiene', text: 'Linux congela los programas donde estaban y apaga los dispositivos.' },
+          { stop: 'memory', asleep: true, title: 'La memoria sigue despierta', text: 'Conserva tus programas y documentos abiertos con un consumo mínimo.' },
+          { stop: 'battery', asleep: true, title: 'La batería casi no baja', text: 'Con lo demás apagado, la carga se usa sobre todo para mantener la memoria.' },
+          { stop: 'screen', title: 'La abres y todo sigue ahí', text: 'Linux despierta los dispositivos y descongela los programas en el punto exacto en que se quedaron.' },
+        ],
+      },
+    ],
+  },
+  server: {
+    title: 'Linux al otro lado de la página',
+    lead: 'Un servidor es una computadora que trabaja para otras. Linux aparece en 65 de cada 100 sitios web cuyo sistema se conoce.',
+    choose: 'Qué pasa',
+    stops: { client: 'Visitante', card: 'Tarjeta de red', kernel: 'Linux', web: 'Servidor web', app: 'Aplicación', database: 'Base de datos', disk: 'Disco' },
+    commands: [
+      {
+        id: 'visit', label: 'Llega una visita',
+        steps: [
+          { stop: 'client', title: 'Alguien abre tu página', text: 'Su teléfono manda una petición que cruza internet hasta este equipo.', code: 'GET / HTTP/1.1' },
+          { stop: 'card', title: 'El paquete entra', text: 'La tarjeta de red avisa a Linux que llegó algo.' },
+          { stop: 'kernel', title: 'Linux busca al destinatario', text: 'Cada paquete trae un número de puerto. El 443 es el de las páginas seguras, y Linux sabe qué programa lo atiende.', code: 'puerto 443 → servidor web' },
+          { stop: 'web', title: 'El servidor web atiende', text: 'Un programa como nginx lee la petición. Si pide una imagen, la entrega él mismo. Si hay que calcular algo, llama a la aplicación.' },
+          { stop: 'app', title: 'La aplicación arma la respuesta', text: 'Aquí corre el código propio del sitio. Le falta un dato: el pedido de este cliente.' },
+          { stop: 'database', title: 'La base de datos lo busca', text: 'Los programas están separados, así que se hablan por la red interna que Linux les da.' },
+          { stop: 'disk', title: 'El dato sale del disco', text: 'Si no estaba ya en memoria, Linux lo lee del disco y se lo entrega a la base de datos.' },
+          { stop: 'kernel', title: 'La respuesta vuelve a salir', text: 'Todo regresa por el núcleo, que lo parte en paquetes y los envía.' },
+          { stop: 'client', title: 'La página aparece', text: 'Es el mismo Linux de la laptop. Cambia el trabajo que le piden.' },
+        ],
+      },
+      {
+        id: 'crowd', label: 'Llegan miles a la vez',
+        steps: [
+          { stop: 'client', load: 'crowd', title: 'Todos entran al mismo tiempo', text: 'Empieza una venta y miles de personas abren la página en el mismo minuto.' },
+          { stop: 'kernel', load: 'crowd', title: 'Linux vigila las conexiones', text: 'La mayoría está en espera. Linux avisa al servidor web solo cuáles tienen algo nuevo, para que no las revise una por una.', code: 'epoll_wait(…) → 12 conexiones listas' },
+          { stop: 'web', load: 'crowd', title: 'Pocos procesos, muchas visitas', text: 'Gracias a eso, nginx atiende miles de conexiones con unos cuantos procesos.' },
+          { stop: 'app', load: 'crowd', title: 'Nadie acapara la máquina', text: 'Linux puede poner un tope de procesador y memoria a cada contenedor. Si la aplicación se satura, deja espacio a los demás.', code: 'cpu.max   memory.max' },
+          { stop: 'client', load: 'crowd', title: 'Cada quien recibe su página', text: 'Si no alcanza con un servidor, se añaden más, con el mismo sistema.' },
+        ],
+      },
+      {
+        id: 'down', label: 'Se cae un programa',
+        steps: [
+          { stop: 'app', load: 'down', title: 'La aplicación falla', text: 'Un error en el código la detiene. En un servidor no hay nadie sentado enfrente para volver a abrirla.' },
+          { stop: 'kernel', load: 'down', title: 'El daño no se extiende', text: 'Linux separa la memoria de cada proceso. La base de datos y el servidor web siguen trabajando.' },
+          { stop: 'web', load: 'down', title: 'La visita recibe un aviso', text: 'El servidor web no logra hablar con la aplicación y responde con un error temporal.', code: '502 Bad Gateway' },
+          { stop: 'app', title: 'Vuelve a arrancar sola', text: 'Un vigilante como systemd nota la caída y la inicia de nuevo, si así se configuró.', code: 'Restart=on-failure' },
+          { stop: 'client', title: 'La página regresa', text: 'Por eso un servidor puede atender día y noche sin que alguien lo mire todo el tiempo.' },
+        ],
+      },
+    ],
+    note: 'Las tres cajas son contenedores: programas aislados entre sí que comparten un mismo núcleo. No son computadoras completas, por eso arrancan rápido y caben muchos en un equipo.',
+  },
   people: {
     title: 'Quién hizo cada pieza',
     lead: 'Miles de personas han trabajado en esto. Estas diez te ayudan a ubicar las piezas. Elige un nombre y verás la suya.',
+    photo: 'Foto de {of}: {author}', cropped: 'recortada', noPhoto: 'No encontramos un retrato con licencia libre.',
     items: {
       stallman: { name: 'Richard Stallman', text: 'Inició GNU y la Free Software Foundation. Escribió las primeras versiones de GNU Emacs y GCC, y la primera GPL.' },
       torvalds: { name: 'Linus Torvalds', text: 'Escribió la primera versión de Linux y todavía decide qué entra al núcleo. También creó Git.' },
@@ -234,6 +333,7 @@ export const es: Copy = {
     replay: 'Volver al principio',
     credit: 'Diseñado y desarrollado por Symmetrical Code, estudio de software en Guanajuato, México.',
     cta: 'Conoce el estudio',
+    tux: 'Tux es una versión 3D del dibujo original de Larry Ewing (lewing@isc.tamu.edu), hecho con The GIMP. Linux es una marca registrada de Linus Torvalds.',
     sources: 'Fuentes',
     sourcesChecked: 'Datos contrastados el {date}.',
   },

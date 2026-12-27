@@ -123,3 +123,38 @@ describe('trace copy', () => {
     }
   });
 });
+
+describe('laptop and server', () => {
+  it('keep only the yellow kernel from the machine', () => {
+    for (const chapter of ['laptop', 'server'] as const) {
+      const scene = at({ chapter });
+      expect(scene.kernel).toMatchObject({ present: 1, color: PALETTE.linux });
+      expect(scene.toolchain.present).toBe(0);
+      for (const s of SHELLS) expect(scene.layers[s].up).toBeGreaterThan(8);
+    }
+  });
+
+  it('closes the lid while the laptop sleeps', () => {
+    expect(at({ chapter: 'laptop' }).laptop.open).toBe(1);
+    expect(at({ chapter: 'laptop', asleep: true }).laptop.open).toBe(0);
+  });
+
+  it.each([es, en])('goes through the kernel in every process ($lang)', ({ laptop, server }) => {
+    for (const { steps } of [...laptop.commands, ...server.commands]) {
+      expect(steps.some((s) => s.stop === 'kernel')).toBe(true);
+    }
+  });
+});
+
+describe('tux', () => {
+  it('rides on the kernel until it is installed', () => {
+    const { tux, kernel } = at({ installed: false });
+    expect(tux).toMatchObject({ on: 1, x: kernel.x, z: kernel.z });
+    expect(tux.y).toBeGreaterThan(kernel.y);
+  });
+
+  it('appears in the history in 1996', () => {
+    expect(at({ chapter: 'history', event: 'one' }).tux.on).toBe(0);
+    expect(at({ chapter: 'history', event: 'tux' }).tux.on).toBe(1);
+  });
+});

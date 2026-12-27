@@ -3,21 +3,21 @@ import type { Copy } from './es';
 export const en: Copy = {
   lang: 'en',
   meta: {
-    title: 'The missing kernel: a history of GNU and Linux',
+    title: 'Inside Linux: a 3D history of GNU and Linux',
     description: 'Build, open and travel through an operating system in 3D to see what GNU is, what Linux is, and why each one needed the other.',
   },
-  site: 'The missing kernel',
+  site: 'Inside Linux',
   skip: 'Skip to content',
   menu: 'Chapters',
   language: 'Language',
   theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
   nav: {
     history: 'History', pieces: 'Pieces', mix: 'Combinations', trace: 'One command',
-    kernel: 'The kernel', people: 'People', size: 'Size',
+    kernel: 'The kernel', laptop: 'Laptop', server: 'Servers', people: 'People', size: 'Size',
   },
   hero: {
     title: 'The missing kernel',
-    lead: 'In 1991 the GNU project had almost a whole operating system. Only the piece at the centre was missing. Put it in.',
+    lead: 'In 1991 the GNU project had almost a whole operating system. Only the piece at the centre was missing, and Tux has brought it along. Put it in.',
     install: 'Insert the kernel',
     hint: 'You can also drag the yellow piece into the gap.',
     doneTitle: 'It boots.',
@@ -42,6 +42,7 @@ export const en: Copy = {
       gpl: { year: '1992', title: 'The piece fits', text: 'The first Linux licence did not allow charging for distribution. Torvalds switches to the GPL, and the kernel and the GNU pieces can now travel together freely.' },
       distros: { year: '1993', title: 'Someone puts it together for you', text: 'Assembling the pieces by hand was hard. Patrick Volkerding releases Slackware in July and Ian Murdock announces Debian in August. That is a distribution: kernel, tools, applications and a way to install them.' },
       one: { year: '1994', title: 'Linux 1.0', text: 'In March the kernel reaches version 1.0 with 176,250 lines. It has networking and runs on ordinary PCs.' },
+      tux: { year: '1996', title: 'Linux gets a face', text: 'Torvalds wants a penguin as a mascot and Larry Ewing draws Tux: happy, round and freshly fed. He has gone everywhere with the kernel since.' },
       git: { year: '2005', title: 'A tool for thousands of hands', text: 'The project loses the program it used to coordinate changes. In April, Torvalds starts writing Git. Today almost the whole industry uses it, inside and outside Linux.' },
       android: { year: '2008', title: 'Linux without GNU', text: 'The first Android phone arrives. It uses the Linux kernel, but the layers around it are different. Nothing shows more clearly that Linux and GNU are separate things.' },
       top500: { year: '2017', title: 'The 500 fastest', text: 'Since November, every supercomputer on the TOP500 list has run a system with the Linux kernel.' },
@@ -88,14 +89,11 @@ export const en: Copy = {
       'Both are in common use. What matters is knowing that “Linux”, strictly speaking, is only the yellow piece.',
     ],
   },
+  steps: { next: 'Next step', back: 'Previous step', again: 'Start again', progress: 'Step {n} of {total}' },
   trace: {
     title: 'One command, from key to disk',
     lead: 'Choose a command and follow it inside. Every step crosses a layer.',
     choose: 'Command',
-    next: 'Next step',
-    back: 'Previous step',
-    again: 'Start again',
-    progress: 'Step {n} of {total}',
     stops: { apps: 'Terminal', bash: 'Bash', coreutils: 'Coreutils', glibc: 'glibc', kernel: 'Linux', chip: 'Hardware' },
     commands: [
       {
@@ -151,9 +149,102 @@ export const en: Copy = {
       drivers: { name: 'Talk to devices', text: 'Drivers translate general orders into those of each card, keyboard or camera. They make up most of the kernel’s code.', tryIt: 'lsmod' },
     },
   },
+  laptop: {
+    title: 'Linux inside your laptop',
+    lead: 'No program touches the keyboard, the disk or the screen. Everything goes through the yellow sphere. Choose what to do and follow it.',
+    choose: 'What you do',
+    stops: { keyboard: 'Keyboard', program: 'Program', kernel: 'Linux', cpu: 'Processor', memory: 'Memory', disk: 'Disk', wifi: 'Wi-Fi', battery: 'Battery', screen: 'Screen' },
+    commands: [
+      {
+        id: 'key', label: 'Press a key',
+        steps: [
+          { stop: 'keyboard', title: 'You press A', text: 'The keyboard knows nothing about letters. It only reports, with a number, which key went down.' },
+          { stop: 'kernel', title: 'Linux gets the message', text: 'The keyboard driver turns that signal into an event that means the same on any keyboard model.', code: 'EV_KEY  KEY_A  1' },
+          { stop: 'program', title: 'The program decides', text: 'The desktop passes the event to the window in front. There the key becomes an “a”, depending on your keyboard’s language.' },
+          { stop: 'kernel', title: 'Now it has to be drawn', text: 'The window has changed, but the desktop cannot touch the screen either. It hands the new image to the Linux graphics driver.' },
+          { stop: 'screen', title: 'The letter appears', text: 'The whole trip takes thousandths of a second and happens again with every key.' },
+        ],
+      },
+      {
+        id: 'photo', label: 'Open a photo',
+        steps: [
+          { stop: 'program', title: 'You double-click', text: 'The viewer asks for the photo by name. It does not know which disk it is on or how to read it.', code: 'openat(AT_FDCWD, "beach.jpg", O_RDONLY)' },
+          { stop: 'kernel', title: 'Linux finds it', text: 'It checks that you have permission and asks the file system which part of the disk holds it.' },
+          { stop: 'disk', title: 'The disk hands over the data', text: 'The driver requests exactly those blocks. The program waits while others use the processor.' },
+          { stop: 'memory', title: 'Linux keeps a copy', text: 'The data stays in memory. If you open the photo again it will come from there, much faster.' },
+          { stop: 'cpu', title: 'The processor does the maths', text: 'A JPG is compressed. The viewer unpacks it during the processor turns Linux gives it.' },
+          { stop: 'screen', title: 'You see the photo', text: 'The image reaches the screen the same way the letter did: through the kernel.' },
+        ],
+      },
+      {
+        id: 'web', label: 'Load a page',
+        steps: [
+          { stop: 'program', title: 'You type an address', text: 'The browser asks for a connection to another computer. It does not know whether you use Wi-Fi or a cable.', code: 'connect(5, {sin_port=htons(443), …})' },
+          { stop: 'kernel', title: 'Linux builds the packets', text: 'It splits the request into small pieces and writes on each one where it is going.' },
+          { stop: 'wifi', title: 'The card sends them', text: 'The driver tells the Wi-Fi card what to send. The answer comes back through the air, also in pieces.' },
+          { stop: 'memory', title: 'The pieces come together', text: 'Linux puts them in order in memory, asks again for any that are missing and hands them to the browser.' },
+          { stop: 'screen', title: 'The page appears', text: 'A server answered at the other end. It was very likely running Linux too: see it in the next chapter.' },
+        ],
+      },
+      {
+        id: 'lid', label: 'Close the lid',
+        steps: [
+          { stop: 'kernel', asleep: true, title: 'You close the lid', text: 'A sensor tells Linux. Usually the system then decides to suspend the laptop.' },
+          { stop: 'cpu', asleep: true, title: 'Everything stops', text: 'Linux freezes the programs where they were and switches the devices off.' },
+          { stop: 'memory', asleep: true, title: 'Memory stays awake', text: 'It keeps your open programs and documents while using very little power.' },
+          { stop: 'battery', asleep: true, title: 'The battery barely drops', text: 'With the rest switched off, the charge goes mostly to keeping the memory alive.' },
+          { stop: 'screen', title: 'You open it and nothing is lost', text: 'Linux wakes the devices and unfreezes the programs exactly where they stopped.' },
+        ],
+      },
+    ],
+  },
+  server: {
+    title: 'Linux at the other end of the page',
+    lead: 'A server is a computer that works for other computers. Linux turns up in 65 of every 100 websites whose system is known.',
+    choose: 'What happens',
+    stops: { client: 'Visitor', card: 'Network card', kernel: 'Linux', web: 'Web server', app: 'Application', database: 'Database', disk: 'Disk' },
+    commands: [
+      {
+        id: 'visit', label: 'A visitor arrives',
+        steps: [
+          { stop: 'client', title: 'Someone opens your page', text: 'Their phone sends a request that crosses the internet to this machine.', code: 'GET / HTTP/1.1' },
+          { stop: 'card', title: 'The packet comes in', text: 'The network card tells Linux that something has arrived.' },
+          { stop: 'kernel', title: 'Linux looks for the recipient', text: 'Every packet carries a port number. 443 is the one for secure pages, and Linux knows which program answers it.', code: 'port 443 → web server' },
+          { stop: 'web', title: 'The web server answers', text: 'A program such as nginx reads the request. If it is for an image, it delivers it itself. If something has to be worked out, it calls the application.' },
+          { stop: 'app', title: 'The application builds the reply', text: 'This is where the site’s own code runs. It is missing one thing: this customer’s order.' },
+          { stop: 'database', title: 'The database looks it up', text: 'The programs are kept apart, so they talk over the internal network that Linux gives them.' },
+          { stop: 'disk', title: 'The data comes off the disk', text: 'If it was not in memory already, Linux reads it from the disk and hands it to the database.' },
+          { stop: 'kernel', title: 'The reply goes back out', text: 'Everything returns through the kernel, which splits it into packets and sends them.' },
+          { stop: 'client', title: 'The page appears', text: 'It is the same Linux as in the laptop. What changes is the work it is given.' },
+        ],
+      },
+      {
+        id: 'crowd', label: 'Thousands arrive at once',
+        steps: [
+          { stop: 'client', load: 'crowd', title: 'Everyone comes in together', text: 'A sale starts and thousands of people open the page in the same minute.' },
+          { stop: 'kernel', load: 'crowd', title: 'Linux watches the connections', text: 'Most of them are waiting. Linux tells the web server only which ones have something new, so it need not check them one by one.', code: 'epoll_wait(…) → 12 connections ready' },
+          { stop: 'web', load: 'crowd', title: 'Few processes, many visitors', text: 'That is how nginx serves thousands of connections with a handful of processes.' },
+          { stop: 'app', load: 'crowd', title: 'Nobody hogs the machine', text: 'Linux can cap the processor and memory of each container. If the application is overloaded, it leaves room for the others.', code: 'cpu.max   memory.max' },
+          { stop: 'client', load: 'crowd', title: 'Everyone gets their page', text: 'If one server is not enough, more are added, running the same system.' },
+        ],
+      },
+      {
+        id: 'down', label: 'A program crashes',
+        steps: [
+          { stop: 'app', load: 'down', title: 'The application fails', text: 'A bug in the code stops it. Nobody sits in front of a server to open it again.' },
+          { stop: 'kernel', load: 'down', title: 'The damage does not spread', text: 'Linux keeps the memory of each process separate. The database and the web server carry on.' },
+          { stop: 'web', load: 'down', title: 'The visitor gets a notice', text: 'The web server cannot reach the application and replies with a temporary error.', code: '502 Bad Gateway' },
+          { stop: 'app', title: 'It starts again by itself', text: 'A supervisor such as systemd notices the crash and starts it again, if it was set up to.', code: 'Restart=on-failure' },
+          { stop: 'client', title: 'The page is back', text: 'That is how a server can work day and night without someone watching it all the time.' },
+        ],
+      },
+    ],
+    note: 'The three boxes are containers: programs isolated from each other that share one kernel. They are not whole computers, which is why they start quickly and many fit on one machine.',
+  },
   people: {
     title: 'Who made each piece',
     lead: 'Thousands of people have worked on this. These ten help you place the pieces. Choose a name to see theirs.',
+    photo: 'Photo of {of}: {author}', cropped: 'cropped', noPhoto: 'We found no freely licensed portrait.',
     items: {
       stallman: { name: 'Richard Stallman', text: 'Started GNU and the Free Software Foundation. Wrote the first versions of GNU Emacs and GCC, and the first GPL.' },
       torvalds: { name: 'Linus Torvalds', text: 'Wrote the first version of Linux and still decides what goes into the kernel. Also created Git.' },
@@ -190,6 +281,7 @@ export const en: Copy = {
     replay: 'Back to the start',
     credit: 'Designed and built by Symmetrical Code, a software studio in Guanajuato, Mexico.',
     cta: 'Meet the studio',
+    tux: 'Tux is a 3D version of the original drawing by Larry Ewing (lewing@isc.tamu.edu), made with The GIMP. Linux is a registered trademark of Linus Torvalds.',
     sources: 'Sources',
     sourcesChecked: 'Facts checked on {date}.',
   },
