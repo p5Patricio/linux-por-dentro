@@ -2,7 +2,7 @@
 import type { Copy } from '../content/es';
 import { withBase } from '../content/paths';
 import { PHOTOS } from '../content/photos';
-import { CHECKED, SOURCES } from '../content/sources';
+import { CHECKED, groupOf, SOURCE_GROUPS, SOURCES } from '../content/sources';
 import { EVENTS, LAYERS, PEOPLE, SEGMENTS } from '../stage/state';
 import Hero from '../islands/Hero';
 import Mix from '../islands/Mix';
@@ -11,6 +11,7 @@ import Size from '../islands/Size';
 import Page from '../layouts/Page.astro';
 import Cites from './Cites.astro';
 import Picker from './Picker.astro';
+import Studio from './Studio.astro';
 
 interface Props { copy: Copy }
 const { copy } = Astro.props;
@@ -42,23 +43,19 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       <a href={withBase('/en/')} lang="en" hreflang="en" aria-label="English" aria-current={copy.lang === 'en' ? 'page' : undefined}>EN</a>
     </nav>
     <button type="button" class="bar-theme" hidden data-to-dark={copy.theme.toDark} data-to-light={copy.theme.toLight}>
-      <svg class="icon-light" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.75" />
-        <circle cx="12" cy="12" r="6" fill="var(--linux)" stroke="currentColor" stroke-width="1.75" />
+      <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
       </svg>
-      <svg class="icon-dark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.75" />
-        <path d="M10.93 6.1A6 6 0 1 0 17.9 13.07A5 5 0 0 1 10.93 6.1Z" fill="var(--linux)" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-      </svg>
+      <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.99 12.49A9 9 0 1 1 11.51 3.01a7 7 0 0 0 9.48 9.48Z" /></svg>
     </button>
   </header>
 
   <main id="content" tabindex="-1">
     <div class="stage" id="stage">
       <svg class="stage-poster" viewBox="0 0 500 500" aria-hidden="true">
-        <g class="poster-shells"><circle cx="250" cy="250" r="230" fill="#f7fafb" /><circle cx="250" cy="250" r="196" fill="#c8203f" />
+        <g class="poster-shells"><circle cx="250" cy="250" r="230" fill="#f7fafb" /><circle cx="250" cy="250" r="196" fill="#b01b38" />
         <circle cx="250" cy="250" r="162" fill="#ea6f84" /><circle cx="250" cy="250" r="128" fill="#8f1531" /><circle class="poster-hole" cx="250" cy="250" r="94" /></g>
-        <circle class="poster-core" cx="250" cy="250" r="90" fill="#ffc21a" />
+        <circle class="poster-core" cx="250" cy="250" r="90" fill="#ffb71c" />
       </svg>
       <canvas role="img" aria-label={copy.stage}></canvas>
       {LAYERS.map((id) => <span class="tag" data-tag={id} aria-hidden="true">{copy.pieces.tags[id]}</span>)}
@@ -112,7 +109,7 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       <div class="text">
         <h2>{copy.mix.title}</h2>
         <p class="lead">{copy.mix.lead}<Cites claim="mix" label={copy.sourceLabel} /></p>
-        <Mix client:visible copy={copy.mix} />
+        <Mix client:visible={{ rootMargin: '800px' }} copy={copy.mix} />
         <h3 class="debate-title">{copy.mix.debateTitle}</h3>
         {copy.mix.debate.map((p) => <p>{p}</p>)}
       </div>
@@ -122,7 +119,7 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       <div class="text">
         <h2>{copy.trace.title}</h2>
         <p class="lead">{copy.trace.lead}</p>
-        <Steps client:visible chapter="trace" copy={copy.trace} controls={copy.steps} />
+        <Steps client:visible={{ rootMargin: '800px' }} chapter="trace" copy={copy.trace} controls={copy.steps} />
       </div>
     </section>
 
@@ -139,7 +136,7 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       <div class="text">
         <h2>{copy.laptop.title}</h2>
         <p class="lead">{copy.laptop.lead}<Cites claim="laptop" label={copy.sourceLabel} /></p>
-        <Steps client:visible chapter="laptop" copy={copy.laptop} controls={copy.steps} />
+        <Steps client:visible={{ rootMargin: '800px' }} chapter="laptop" copy={copy.laptop} controls={copy.steps} />
       </div>
     </section>
 
@@ -147,7 +144,7 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       <div class="text">
         <h2>{copy.server.title}</h2>
         <p class="lead">{copy.server.lead}<Cites claim="server" label={copy.sourceLabel} /></p>
-        <Steps client:visible chapter="server" copy={copy.server} controls={copy.steps} />
+        <Steps client:visible={{ rootMargin: '800px' }} chapter="server" copy={copy.server} controls={copy.steps} />
         <p class="note">{copy.server.note}</p>
       </div>
     </section>
@@ -166,7 +163,7 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       <div class="text">
         <h2>{copy.size.title}</h2>
         <p class="lead">{copy.size.lead}<Cites claim="size" label={copy.sourceLabel} /></p>
-        <Size client:visible copy={copy.size} />
+        <Size client:visible={{ rootMargin: '800px' }} copy={copy.size} />
       </div>
     </section>
 
@@ -175,31 +172,33 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
         <h2>{copy.end.title}</h2>
         <p class="lead">{copy.end.text}<Cites claim="end" label={copy.sourceLabel} /></p>
         <ul class="places">{copy.end.places.map((p) => <li>{p}</li>)}</ul>
-        <footer class="credit">
-          <img src={withBase('/symmetrical-code.svg')} alt="" width="56" height="56" loading="lazy" />
-          <p>{copy.end.credit}</p>
-          <p class="note">{copy.end.tux}</p>
-          <div class="actions">
-            <a class="button dark" href="https://www.symmetricalcode.com/">{copy.end.cta}</a>
-            <a class="button quiet" href="#hero">{copy.end.replay}</a>
-          </div>
-        </footer>
+        <Studio copy={copy.end} />
         <section id="sources" class="sources" aria-labelledby="sources-title">
           <h3 id="sources-title">{copy.end.sources}</h3>
-          <p class="sources-checked">{copy.end.sourcesChecked.replace('{date}', checkedDate)}</p>
-          <ol>
-            {SOURCES.map((s, i) => (
-              <li id={`source-${i + 1}`}>
-                <p>
-                  {s.author && `${s.author.endsWith('.') ? s.author : `${s.author}.`} `}
-                  <a href={s.href} lang="en">{s.title}</a>.{' '}
-                  {s.publisher}{s.year ? `, ${s.year}` : ''}.
-                </p>
-                <p class="source-confirms">{s.confirms[copy.lang]}</p>
-              </li>
-            ))}
-          </ol>
+          <p class="note">{copy.end.sourcesChecked.replace('{date}', checkedDate)}</p>
+          <div class="source-groups">
+            {SOURCE_GROUPS.map((group) => {
+              const list = SOURCES.flatMap((source, i) => (groupOf(source) === group ? [{ ...source, n: i + 1 }] : []));
+              return (
+                <details name="sources">
+                  <summary>
+                    <span class="picker-name">{copy.end.groups[group]}</span>
+                    <span class="count">{list.length}</span>
+                  </summary>
+                  <ol start={list[0]!.n}>
+                    {list.map((s) => (
+                      <li id={`source-${s.n}`}>
+                        {s.author && `${s.author.endsWith('.') ? s.author : `${s.author}.`} `}<a href={s.href} lang="en">{s.title}</a>. {s.publisher}{s.year ? `, ${s.year}` : ''}.
+                        <span class="source-confirms">{s.confirms[copy.lang]}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              );
+            })}
+          </div>
         </section>
+        <p class="note">{copy.end.tux}</p>
       </div>
     </section>
   </main>
@@ -221,6 +220,20 @@ const checkedDate = new Intl.DateTimeFormat(copy.lang === 'es' ? 'es-MX' : 'en-G
       link.setAttribute('href', chapter === 'hero' ? base : `${base}#${chapter}`);
     });
   }
+
+  // A citation opens the group its source is in.
+  const reveal = (hash: string) => {
+    if (!hash.startsWith('#source-')) return null;
+    const source = document.getElementById(hash.slice(1));
+    source?.closest('details')?.setAttribute('open', '');
+    return source;
+  };
+  addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#source-"]');
+    if (link) reveal(link.hash);
+  });
+  addEventListener('hashchange', () => reveal(location.hash));
+  reveal(location.hash)?.scrollIntoView();
 
   const menu = document.querySelector<HTMLDetailsElement>('.bar-menu')!;
   menu.addEventListener('click', (e) => {

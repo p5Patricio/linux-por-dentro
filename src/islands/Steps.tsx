@@ -47,7 +47,7 @@ export default function Steps<C extends Chapter>({ chapter, copy, controls }: Pr
 
       <div className="actions">
         <button type="button" className="button quiet" aria-disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))}>{controls.back}</button>
-        <button type="button" className="button" onClick={() => setIndex(last ? 0 : index + 1)}>{last ? controls.again : controls.next}</button>
+        <button type="button" className="button" data-arrow={last ? undefined : 'right'} onClick={() => setIndex(last ? 0 : index + 1)}>{last ? controls.again : controls.next}</button>
       </div>
 
       <div className="step" aria-live="polite">

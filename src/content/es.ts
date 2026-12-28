@@ -1,4 +1,5 @@
 import type { Verdict } from '../stage/facts';
+import type { SourceGroup } from './sources';
 import type {
   EventId, KernelChoice, LaptopPart, Layer, Person, Segment, ServerLoad, ServerNode, TraceStop, UserlandChoice,
 } from '../stage/state';
@@ -47,7 +48,7 @@ export interface Copy {
     title: string; lead: string; slider: string; lines: string; version: string; paper: string;
     reference: string; note: string; metres: string; centimetres: string; locale: string;
   };
-  end: { title: string; text: string; places: string[]; replay: string; credit: string; cta: string; tux: string; sources: string; sourcesChecked: string };
+  end: { title: string; text: string; places: string[]; replay: string; credit: string; cta: string; tux: string; groups: Record<SourceGroup, string>; sources: string; sourcesChecked: string };
   sourceLabel: string;
   tryLabel: string;
 }
@@ -334,6 +335,7 @@ export const es: Copy = {
     credit: 'Diseñado y desarrollado por Symmetrical Code, estudio de software en Guanajuato, México.',
     cta: 'Conoce el estudio',
     tux: 'Tux es una versión 3D del dibujo original de Larry Ewing (lewing@isc.tamu.edu), hecho con The GIMP. Linux es una marca registrada de Linus Torvalds.',
+    groups: { history: 'Historia', system: 'Piezas, combinaciones y tamaño', machines: 'Laptop y servidores', people: 'Personas', today: 'Linux hoy' },
     sources: 'Fuentes',
     sourcesChecked: 'Datos contrastados el {date}.',
   },

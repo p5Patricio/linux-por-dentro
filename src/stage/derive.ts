@@ -5,11 +5,11 @@ import {
 } from './state';
 
 export const PALETTE = {
-  sky: '#b9d8e8',
-  mist: '#e6eff3',
+  sky: '#dbe4ea',
+  mist: '#eef2f5',
   ink: '#10222e',
-  gnu: '#c8203f',
-  linux: '#ffc21a',
+  gnu: '#c21a3a',
+  linux: '#ffb71c',
   white: '#f7fafb',
   android: '#2f9e64',
   busybox: '#6c5fc7',
@@ -17,10 +17,10 @@ export const PALETTE = {
 
 export const LAYER_COLORS: Record<Layer, string> = {
   apps: PALETTE.white,
-  toolchain: '#d63352',
+  toolchain: '#d21f40',
   bash: PALETTE.gnu,
-  coreutils: '#e8637a',
-  glibc: '#8f1531',
+  coreutils: '#e0506a',
+  glibc: '#94142f',
   kernel: PALETTE.linux,
 };
 
@@ -76,6 +76,8 @@ export interface SceneTarget {
   laptop: { on: number; open: number; lit: LaptopPart };
   server: { on: number; crowd: number; down: number; lit: ServerNode };
   signal: { on: number; x: number; y: number; z: number };
+  /** Soft shadow under the object. */
+  floor: { on: number; y: number; size: number };
   camera: { yaw: number; pitch: number; tilt: number; fit: number; y: number };
 }
 
@@ -104,6 +106,7 @@ function base(): SceneTarget {
     laptop: { on: 0, open: 1, lit: 'keyboard' },
     server: { on: 0, crowd: 0, down: 0, lit: 'client' },
     signal: { on: 0, x: 0, y: 0, z: 0 },
+    floor: { on: 1, y: -2.95, size: 3.4 },
     camera: { yaw: 0.5, pitch: 0.6, tilt: 0, fit: 3.3, y: 0 },
   };
 }
@@ -146,6 +149,7 @@ const facing = (segment: Segment) => 0.35 - ((SEGMENTS.indexOf(segment) + 0.5) /
 
 function explode(t: SceneTarget) {
   t.layers = shells((id, i) => shell(id, 0.55 + i * 0.72, 0.55 + i * 0.72));
+  t.floor.y = -5.3;
   t.camera = { yaw: 0.45, pitch: 0.2, tilt: 0, fit: 5.5, y: 0 };
 }
 
@@ -234,6 +238,7 @@ export function deriveScene(state: SceneState): SceneTarget {
       t.kernel.dim = state.stop === 'kernel' || state.stop === 'chip' ? 0 : 0.72;
       t.kernel.split = state.stop === 'chip' ? 0.5 : 0;
       t.signal = signalAt(state);
+      t.floor.on = 0;
       t.camera = { yaw: 0.2, pitch: 0.85, tilt: 0, fit: 2.75, y: 0 };
       break;
     }
@@ -241,6 +246,7 @@ export function deriveScene(state: SceneState): SceneTarget {
     case 'kernel': {
       t.layers = shells((id) => shell(id, AWAY, AWAY));
       t.toolchain.present = 0;
+      t.floor = { on: 1, y: -1.5, size: 1.7 };
       t.kernel.split = 0.42;
       t.kernel.segment = state.segment;
       const yaw = state.segment ? facing(state.segment) : 0.3;
@@ -250,6 +256,7 @@ export function deriveScene(state: SceneState): SceneTarget {
 
     case 'laptop': {
       aside(t, LAPTOP_KERNEL, 0.6);
+      t.floor = { on: 1, y: -1.42, size: 3.9 };
       t.laptop = { on: 1, open: Number(!state.asleep), lit: state.part };
       const [x, y, z] = LAPTOP_AT[state.part];
       t.signal = { on: Number(!state.asleep || state.part !== 'keyboard'), x, y, z };
@@ -259,6 +266,7 @@ export function deriveScene(state: SceneState): SceneTarget {
 
     case 'server': {
       aside(t, SERVER_KERNEL, 0.5);
+      t.floor = { on: 1, y: -2.66, size: 3.8 };
       t.server = { on: 1, crowd: Number(state.load === 'crowd'), down: Number(state.load === 'down'), lit: state.node };
       const [x, y, z] = SERVER_AT[state.node];
       t.signal = { on: 1, x, y: y + (['web', 'app', 'database'].includes(state.node) ? 0.5 : 0.12), z };
@@ -269,6 +277,7 @@ export function deriveScene(state: SceneState): SceneTarget {
     case 'people': {
       explode(t);
       t.layers = shells((id, i) => shell(id, 0.4 + i * 0.42, 0.4 + i * 0.42));
+      t.floor.y = -4.2;
       t.camera = { yaw: -0.4, pitch: 0.25, tilt: -0.12, fit: 4.4, y: 0 };
       if (state.person) {
         focus(t, PERSON_LAYERS[state.person]);
@@ -287,6 +296,7 @@ export function deriveScene(state: SceneState): SceneTarget {
         if (state.person === 'ewing') {
           aside(t, [0, -2.2, 0], 1);
           t.kernel.dim = 0;
+          t.floor = { on: 1, y: -3.15, size: 1.5 };
           t.tux = { on: 1, x: 0, y: -2.2 + KERNEL_RADIUS - 0.04, z: 0 };
           t.camera = { yaw: 0.2, pitch: 0.12, tilt: 0, fit: 2.1, y: -1.35 };
         }
@@ -295,6 +305,7 @@ export function deriveScene(state: SceneState): SceneTarget {
           t.toolchain.present = 0;
           t.kernel.present = 0;
           t.ghost = 1;
+          t.floor.on = 0;
         }
       }
       break;
@@ -308,12 +319,15 @@ export function deriveScene(state: SceneState): SceneTarget {
       t.layers = shells((id) => shell(id, AWAY, AWAY));
       t.toolchain.present = 0;
       t.kernel.scale = (largest * Math.cbrt(ratio)) / KERNEL_RADIUS;
+      const radius = largest * Math.cbrt(ratio);
+      t.floor = { on: 1, y: -radius - 0.25, size: radius * 1.35 };
       t.reference = Number(state.chapter === 'size');
       t.camera = { yaw: 0.5, pitch: 0.12, tilt: 0.15, fit: 3.5, y: 0 };
       if (state.chapter === 'end') {
         t.layers = shells((id) => shell(id, 0, 0));
         t.toolchain = { ...t.toolchain, present: 1, turn: Math.PI };
         t.kernel.scale = 1;
+        t.floor = { on: 1, y: -2.95, size: 3.4 };
         t.tux = { on: 1, x: 0, y: TOP, z: 0 };
         t.camera = { yaw: 1.2, pitch: 0.3, tilt: 0.08, fit: 3.85, y: 0.75 };
       }

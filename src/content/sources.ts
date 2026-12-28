@@ -18,8 +18,7 @@ export interface Source {
 /** Day on which the facts were checked against these sources. */
 export const CHECKED = '2026-12-27';
 
-/** In citation order: the number shown on the page is the position in this list. */
-export const SOURCES: Source[] = [
+const LISTED: Source[] = [
   {
     title: 'History of Unix', publisher: 'Wikipedia', href: 'https://en.wikipedia.org/wiki/History_of_Unix',
     claims: ['history.unix', 'people.unix'],
@@ -241,6 +240,22 @@ export const SOURCES: Source[] = [
     confirms: { es: 'El helicóptero Ingenuity usaba Linux.', en: 'The Ingenuity helicopter running Linux.' },
   },
 ];
+
+/** Groups of the list at the end of the page. */
+export const SOURCE_GROUPS = ['history', 'system', 'machines', 'people', 'today'] as const;
+export type SourceGroup = (typeof SOURCE_GROUPS)[number];
+
+/** A source belongs with the first statement it backs. */
+export function groupOf({ claims }: Source): SourceGroup {
+  const claim = claims[0]!;
+  if (claim.startsWith('history.')) return 'history';
+  if (claim.startsWith('people.')) return 'people';
+  if (claim === 'laptop' || claim === 'server') return 'machines';
+  return claim === 'end' ? 'today' : 'system';
+}
+
+/** In citation order, group by group: the number shown on the page is the position in this list. */
+export const SOURCES: Source[] = SOURCE_GROUPS.flatMap((group) => LISTED.filter((s) => groupOf(s) === group));
 
 /** Citation numbers, starting at 1, for a statement on the page. */
 export const citesFor = (claim: Claim): number[] =>

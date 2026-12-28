@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { citesFor, SOURCES } from '../src/content/sources';
+import { citesFor, groupOf, SOURCE_GROUPS, SOURCES } from '../src/content/sources';
 import { GROUNDS } from '../src/stage/grounds';
 import { CHAPTERS, EVENTS, PEOPLE } from '../src/stage/state';
 import { nextChoice, waveFrames, type Theme } from '../src/stage/theme';
@@ -105,5 +105,13 @@ describe('grounds contrast', () => {
         expect(contrast(bg, fg), `${chapter} (${theme})`).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+});
+
+describe('source groups', () => {
+  it('keep consecutive numbers, so each part of the accordion is one range', () => {
+    const order = SOURCES.map((s) => SOURCE_GROUPS.indexOf(groupOf(s)));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(new Set(order).size).toBe(SOURCE_GROUPS.length);
   });
 });

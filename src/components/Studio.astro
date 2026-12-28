@@ -1,0 +1,22 @@
+---
+import Mark from '../assets/symmetrical-code.svg';
+import { CODE, SYMMETRICAL, WORDMARK_CAP, WORDMARK_WIDTH } from '../content/wordmark';
+import type { Copy } from '../content/es';
+
+interface Props { copy: Copy['end'] }
+const { copy } = Astro.props;
+const box = `${-WORDMARK_WIDTH / 2} -2 ${WORDMARK_WIDTH} ${WORDMARK_CAP + 4}`;
+---
+<footer class="studio">
+  <a class="studio-lockup" href="https://www.symmetricalcode.com/" aria-label="Symmetrical Code">
+    <Mark width="96" height="96" aria-hidden="true" />
+    <span class="studio-name" aria-hidden="true">
+      {[SYMMETRICAL, CODE].map((row) => <svg viewBox={box}>{row.map(({ d }) => <path d={d} />)}</svg>)}
+    </span>
+  </a>
+  <p>{copy.credit}</p>
+  <div class="actions">
+    <a class="button studio-cta" data-arrow="right" href="https://www.symmetricalcode.com/">{copy.cta}</a>
+    <a class="button quiet" data-arrow="up" href="#hero">{copy.replay}</a>
+  </div>
+</footer>

@@ -12,10 +12,10 @@ export default function Hero({ copy }: { copy: Copy['hero'] }) {
         {installed ? <p className="lead"><strong>{copy.doneTitle}</strong> {copy.done}</p> : <p className="lead">{copy.lead}</p>}
       </div>
       <div className="actions">
-        <button type="button" className={installed ? 'button quiet' : 'button'} onClick={toggle}>
+        <button type="button" className={installed ? 'button quiet' : 'button'} data-arrow={installed ? undefined : 'down'} onClick={toggle}>
           {installed ? copy.remove : copy.install}
         </button>
-        {installed && <a className="button" href="#history">{copy.next}</a>}
+        {installed && <a className="button" data-arrow="right" href="#history">{copy.next}</a>}
       </div>
       {!installed && <p className="hint">{copy.hint}</p>}
     </div>

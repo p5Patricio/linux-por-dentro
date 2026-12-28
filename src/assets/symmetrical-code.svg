@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-<title>Logo</title>
+
 <defs>
 <linearGradient id="g1t" gradientUnits="userSpaceOnUse" x1="72.64" y1="122.04" x2="109.56" y2="184.06"><stop offset="0" stop-color="#04d7ee"/><stop offset="0.125" stop-color="#01c7ea"/><stop offset="0.25" stop-color="#01c9e9"/><stop offset="0.375" stop-color="#01c7e9"/><stop offset="0.875" stop-color="#02bfe3"/><stop offset="1" stop-color="#01bbe1"/></linearGradient>
 <linearGradient id="g1l" gradientUnits="userSpaceOnUse" x1="143.58" y1="143.21" x2="294.31" y2="293.56"><stop offset="0" stop-color="#01bbe0"/><stop offset="0.125" stop-color="#01b1da"/><stop offset="0.5" stop-color="#0197c9"/><stop offset="0.75" stop-color="#0183be"/><stop offset="0.875" stop-color="#0178b6"/><stop offset="1" stop-color="#026db1"/></linearGradient>

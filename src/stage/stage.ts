@@ -1,12 +1,13 @@
 import {
-  Color, DirectionalLight, HemisphereLight, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Plane,
-  PMREMGenerator, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Object3D,
+  Color, DirectionalLight, HemisphereLight, MathUtils, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Plane,
+  PMREMGenerator, Raycaster, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer, type Mesh, type Object3D,
 } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { deriveScene, KERNEL_RADIUS, LID_HINGE, SERVER_AT, SHELL_RADII } from './derive';
 import { RELEASES } from './facts';
 import { GROUNDS, TEXT_SIDE } from './grounds';
-import { buildMachine, type Paint } from './machine';
+import { buildMachine } from './machine';
+import { studio, type Paint } from './materials';
+import { buildLaptop, buildServer } from './props';
 import { Springs } from './spring';
 import { $scene, LAYERS, SHELLS, type Layer, LAPTOP_PARTS, SERVER_NODES, type SceneState, type Segment } from './state';
 import { $theme } from './theme';
@@ -29,27 +30,42 @@ export function mountStage(host: HTMLElement) {
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.05).texture;
-  scene.environmentIntensity = 0.42;
+  scene.environment = pmrem.fromScene(studio(), 0.02).texture;
   pmrem.dispose();
 
-  const key = new DirectionalLight('#fff6e6', 2.1);
+  const key = new DirectionalLight('#fff3e0', 2);
   key.position.set(-5, 9, 7);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
+  key.shadow.radius = 4;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.03;
   Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6.5, bottom: -6.5, near: 1, far: 24 });
-  scene.add(key, new HemisphereLight('#ffffff', '#9fb8c6', 0.55));
+  // Draws the outline from behind when the page is dark.
+  const rim = new DirectionalLight('#9fd4ff', 0);
+  rim.position.set(6, 4, -8);
+  const fill = new HemisphereLight('#ffffff', '#8ea3b0', 0.4);
+  scene.add(key, rim, fill);
 
   const machine = buildMachine();
-  scene.add(machine.root, machine.reference);
+  scene.add(machine.root, machine.reference, machine.floor);
+
+  /** Built after the first screen is up, or at once if the reader jumps to their chapter. */
+  const props: { laptop?: ReturnType<typeof buildLaptop>; server?: ReturnType<typeof buildServer> } = {};
+  function bring(name: 'laptop' | 'server') {
+    if (props[name]) return;
+    const built = name === 'laptop' ? (props.laptop = buildLaptop()) : (props.server = buildServer());
+    built.group.visible = false;
+    machine.root.add(built.group);
+  }
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
   const springs = new Springs();
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia(WIDE);
   const turn = { yaw: 0, pitch: 0 };
+  /** Small turn towards the mouse: the reflections move, and metal reads as metal. */
+  const lean = { yaw: 0, pitch: 0 };
   const size = { w: 1, h: 1 };
   const color = new Color();
   const ground = new Color();
@@ -72,7 +88,11 @@ export function mountStage(host: HTMLElement) {
     }, 480);
   }
 
+  /** 1 on dark pages, 0 on light ones. */
+  const night = (hex: string) => Number(color.set(hex).getHSL({ h: 0, s: 0, l: 0 }).l < 0.4);
+
   function retarget(snap = calm.matches) {
+    if (state.chapter === 'laptop' || state.chapter === 'server') bring(state.chapter);
     const t = deriveScene(entry ? { ...state, installed: false } : state);
     if (entry) {
       Object.assign(t.kernel, { x: 0, y: entry === 'over' ? 1.5 : 0, z: 0 });
@@ -98,8 +118,9 @@ export function mountStage(host: HTMLElement) {
       'tux.on': t.tux.on, 'tux.x': t.tux.x, 'tux.y': t.tux.y, 'tux.z': t.tux.z,
       'laptop.on': t.laptop.on, 'laptop.open': t.laptop.open,
       'server.on': t.server.on, 'server.crowd': t.server.crowd, 'server.down': t.server.down,
+      'floor.on': t.floor.on, 'floor.y': t.floor.y, 'floor.size': t.floor.size,
       ghost: t.ghost, reference: t.reference,
-      yaw: t.camera.yaw + turn.yaw, pitch: t.camera.pitch + turn.pitch, tilt: t.camera.tilt, fit: t.camera.fit, lookY: t.camera.y,
+      yaw: t.camera.yaw + turn.yaw + lean.yaw, pitch: t.camera.pitch + turn.pitch + lean.pitch, tilt: t.camera.tilt, fit: t.camera.fit, lookY: t.camera.y,
       shift: wide.matches ? (TEXT_SIDE[state.chapter] === 'left' ? 0.22 : -0.22) : 0,
     });
     if (drag?.kind === 'kernel') {
@@ -111,9 +132,10 @@ export function mountStage(host: HTMLElement) {
     paint('kernel', t.kernel.color);
     const currentGround = GROUNDS[state.chapter][$theme.get()];
     paint('ground', currentGround.bg);
+    v.night = night(currentGround.bg);
     machine.ghost.material.color.set(currentGround.fg);
-    for (const id of LAPTOP_PARTS) v[`laptop.${id}`] = id === t.laptop.lit ? 0 : 0.5;
-    for (const id of SERVER_NODES) v[`server.${id}`] = id === t.server.lit ? 0 : 0.5;
+    for (const id of LAPTOP_PARTS) v[`laptop.${id}`] = id === t.laptop.lit ? 0 : 0.22;
+    for (const id of SERVER_NODES) v[`server.${id}`] = id === t.server.lit ? 0 : 0.22;
     for (const { id } of machine.kernel.segments) {
       const chosen = t.kernel.segment;
       v[`${id}.pop`] = chosen === id ? 1 : 0;
@@ -125,10 +147,11 @@ export function mountStage(host: HTMLElement) {
 
   // --- Drawing (only while something moves) ----------------------------------
 
+  let ready = false;
   let frame = 0;
   let last = 0;
   function wake() {
-    if (frame || document.hidden) return;
+    if (!ready || frame || document.hidden) return;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
@@ -158,7 +181,9 @@ export function mountStage(host: HTMLElement) {
     for (const p of paints) {
       if (p.fixed) p.material.color.copy(p.fixed);
       else p.material.color.setRGB(springs.get(`${name}.r`), springs.get(`${name}.g`), springs.get(`${name}.b`)).multiplyScalar(p.shade);
-      p.material.color.lerp(ground, Math.min(1, Math.max(0, dim)) * 0.72);
+      // Screens go dark instead of fading into the page.
+      p.material.color.lerp(ground, Math.min(1, Math.max(0, dim)) * (p.glow === undefined ? 0.72 : 0.3));
+      if (p.glow !== undefined) p.material.emissiveIntensity = p.glow * (1 - Math.min(1, Math.max(0, dim)) * 0.85);
     }
   }
   const show = (o: Object3D, amount: number) => {
@@ -169,6 +194,15 @@ export function mountStage(host: HTMLElement) {
   function draw() {
     const g = (k: string) => springs.get(k);
     ground.setRGB(g('ground.r'), g('ground.g'), g('ground.b'));
+    const dark = g('night');
+    scene.environmentIntensity = MathUtils.lerp(1, 0.72, dark);
+    key.intensity = MathUtils.lerp(2, 1.7, dark);
+    fill.intensity = MathUtils.lerp(0.5, 0.15, dark);
+    rim.intensity = MathUtils.lerp(0.5, 4, dark);
+    machine.floor.visible = g('floor.on') > 0.01;
+    machine.floor.material.opacity = Math.max(0, g('floor.on')) * MathUtils.lerp(0.75, 1, dark);
+    machine.floor.position.y = g('floor.y');
+    machine.floor.scale.setScalar(Math.max(0.01, g('floor.size')));
 
     for (const s of SHELLS) {
       const { top, bottom, paints } = machine.shells[s];
@@ -205,23 +239,24 @@ export function mountStage(host: HTMLElement) {
     }
     machine.ghost.material.opacity = Math.min(1, Math.max(0, g('ghost'))) * 0.75;
 
-    const { tux, laptop, server } = machine;
+    const { tux } = machine;
+    const { laptop, server } = props;
     show(tux.group, g('tux.on'));
     tux.group.position.set(g('tux.x'), g('tux.y'), g('tux.z'));
     // Always looks at the reader, whichever way the machine turns.
     tux.group.rotation.set(0, 0.22 - g('yaw'), 0);
 
-    show(laptop.group, g('laptop.on'));
-    if (laptop.group.visible) {
+    if (laptop) show(laptop.group, g('laptop.on'));
+    if (laptop?.group.visible) {
       // A closed lid rests on the keys instead of cutting through them.
-      laptop.lid.position.y = LID_HINGE[1] + (1 - g('laptop.open')) * 0.15;
+      laptop.lid.position.y = LID_HINGE[1] + (1 - g('laptop.open')) * 0.12;
       laptop.lid.rotation.x = -0.2 + (1 - g('laptop.open')) * (Math.PI / 2 + 0.2);
-      apply(laptop.fixed, '', 0.3);
+      apply(laptop.fixed, '', 0.08);
       for (const [id, paints] of Object.entries(laptop.parts)) apply(paints, '', g(`laptop.${id}`));
     }
-    show(server.group, g('server.on'));
-    if (server.group.visible) {
-      apply(server.fixed, '', 0.25);
+    if (server) show(server.group, g('server.on'));
+    if (server?.group.visible) {
+      apply(server.fixed, '', 0.05);
       for (const [id, paints] of Object.entries(server.parts)) apply(paints, '', g(`server.${id}`));
       for (const phone of server.crowd) show(phone, g('server.crowd'));
       server.app.rotation.z = g('server.down') * -0.5;
@@ -384,6 +419,15 @@ export function mountStage(host: HTMLElement) {
   });
   canvas.addEventListener('pointercancel', () => { release(); retarget(); });
 
+  if (!calm.matches && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    addEventListener('pointermove', (e) => {
+      if (drag || !wide.matches) return;
+      lean.yaw = (e.clientX / innerWidth - 0.5) * 0.22;
+      lean.pitch = (e.clientY / innerHeight - 0.5) * 0.1;
+      retarget();
+    }, { passive: true });
+  }
+
   // --- Lifecycle ---------------------------------------------------------------
 
   $scene.subscribe((next) => {
@@ -403,9 +447,11 @@ export function mountStage(host: HTMLElement) {
   $theme.listen((theme) => {
     const currentGround = GROUNDS[state.chapter][theme];
     color.set(currentGround.bg);
+    springs.set({ night: night(currentGround.bg) }, true);
+    color.set(currentGround.bg);
     springs.set({ 'ground.r': color.r, 'ground.g': color.g, 'ground.b': color.b }, true);
     machine.ghost.material.color.set(currentGround.fg);
-    draw();
+    if (ready) draw();
   });
   wide.addEventListener('change', () => retarget());
   document.addEventListener('visibilitychange', wake);
@@ -416,8 +462,38 @@ export function mountStage(host: HTMLElement) {
     Object.assign(size, { w, h });
     renderer.setPixelRatio(detail);
     renderer.setSize(w, h, false);
-    draw();
+    if (ready) draw();
   }).observe(host);
-  host.classList.add('is-ready');
+
+  const pause = () => new Promise<void>((done) => {
+    if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 1500 });
+    else setTimeout(done, 60);
+  });
+  /** Uploads one texture per idle moment, so that no single frame pays for all of them. */
+  async function warm(object: Object3D) {
+    const maps = new Set<Texture>();
+    object.traverse((o) => {
+      for (const value of Object.values((o as Mesh).material ?? {})) if (value instanceof Texture) maps.add(value);
+    });
+    for (const map of maps) {
+      await pause();
+      renderer.initTexture(map);
+    }
+    await renderer.compileAsync(object, camera, scene);
+  }
+  async function start() {
+    // Shaders compile off the main thread where the browser allows it.
+    await renderer.compileAsync(scene, camera).catch(() => {});
+    ready = true;
+    draw();
+    host.classList.add('is-ready');
+    wake();
+    for (const name of ['laptop', 'server'] as const) {
+      await pause();
+      bring(name);
+      await warm(props[name]!.group);
+    }
+  }
+  void start();
   if (import.meta.env.DEV) Object.assign(window, { stageDebug: { renderer, draw } });
 }

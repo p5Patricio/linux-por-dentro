@@ -282,6 +282,7 @@ export const en: Copy = {
     credit: 'Designed and built by Symmetrical Code, a software studio in Guanajuato, Mexico.',
     cta: 'Meet the studio',
     tux: 'Tux is a 3D version of the original drawing by Larry Ewing (lewing@isc.tamu.edu), made with The GIMP. Linux is a registered trademark of Linus Torvalds.',
+    groups: { history: 'History', system: 'Pieces, combinations and size', machines: 'Laptop and servers', people: 'People', today: 'Linux today' },
     sources: 'Sources',
     sourcesChecked: 'Facts checked on {date}.',
   },

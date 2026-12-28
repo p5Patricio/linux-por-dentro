@@ -10,6 +10,6 @@ const nums = citesFor(claim);
 ---
 {nums.length > 0 && (
   <span class="cites">{nums.map((n) => (
-    <sup class="cite"><a href={`#source-${n}`} aria-label={`${label} ${n}`}>[{n}]</a></sup>
+    <sup class="cite"><a href={`#source-${n}`} aria-label={`${label} ${n}`}>{n}</a></sup>
   ))}</span>
 )}

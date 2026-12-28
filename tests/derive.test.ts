@@ -158,3 +158,13 @@ describe('tux', () => {
     expect(at({ chapter: 'history', event: 'tux' }).tux.on).toBe(1);
   });
 });
+
+describe('shadow under the object', () => {
+  it('follows the kernel as it grows', () => {
+    const at = (release: number) => deriveScene({ ...INITIAL, chapter: 'size', release }).floor;
+    const [first, last] = [at(0), at(RELEASES.length - 1)];
+    expect(first.size).toBeLessThan(0.6);
+    expect(last.size).toBeGreaterThan(2.5);
+    expect(first.y).toBeGreaterThan(last.y);
+  });
+});
